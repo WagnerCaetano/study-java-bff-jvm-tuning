@@ -1,0 +1,22 @@
+[2026-12-12T17:16:55.309-0300][0.081s][info][gc          ] GC(0) Major Collection (Warmup)
+[2026-12-12T17:16:55.309-0300][0.081s][info][gc,phases   ] GC(0) Y: Pause Mark Start (Major) 0.016ms
+[2026-12-12T17:16:55.311-0300][0.082s][info][gc,phases   ] GC(0) Y: Pause Mark End 0.008ms
+[2026-12-12T17:16:55.316-0300][0.087s][info][gc,phases   ] GC(0) Y: Pause Relocate Start 0.005ms
+[2026-12-12T17:16:55.318-0300][0.089s][info][gc,phases   ] GC(0) O: Pause Mark End 0.011ms
+[2026-12-12T17:16:55.389-0300][0.161s][info][gc,phases   ] GC(0) O: Pause Relocate Start 0.009ms
+[2026-12-12T17:16:55.390-0300][0.162s][info][gc          ] GC(0) Major Collection (Warmup) 26M(10%)->170M(66%) 0.081s
+[2026-12-12T17:16:55.391-0300][0.162s][info][gc          ] GC(1) Major Collection (Warmup)
+[2026-12-12T17:16:55.391-0300][0.163s][info][gc,phases   ] GC(1) Y: Pause Mark Start (Major) 0.008ms
+[2026-12-12T17:16:55.392-0300][0.164s][info][gc,phases   ] GC(1) Y: Pause Mark End 0.008ms
+[2026-12-12T17:16:55.395-0300][0.166s][info][gc,phases   ] GC(1) Y: Pause Relocate Start 0.004ms
+[2026-12-12T17:16:55.397-0300][0.169s][info][gc,phases   ] GC(1) O: Pause Mark End 0.008ms
+[2026-12-12T17:16:55.466-0300][0.237s][info][gc,phases   ] GC(1) O: Pause Relocate Start 0.008ms
+[2026-12-12T17:16:55.466-0300][0.237s][info][gc          ] GC(2) Minor Collection (Allocation Rate)
+[2026-12-12T17:16:55.466-0300][0.237s][info][gc,phases   ] GC(2) y: Pause Mark Start 0.006ms
+[2026-12-12T17:16:55.468-0300][0.239s][info][gc,phases   ] GC(2) y: Pause Mark End 0.007ms
+[2026-12-12T17:16:55.470-0300][0.241s][info][gc,phases   ] GC(2) y: Pause Relocate Start 0.005ms
+[2026-12-12T17:16:55.471-0300][0.243s][info][gc          ] GC(2) Minor Collection (Allocation Rate) 256M(100%)->56M(22%) 0.005s
+[2026-12-12T17:16:55.472-0300][0.244s][info][gc          ] GC(1) Major Collection (Warmup) 172M(67%)->68M(27%) 0.081s
+[2026-12-12T17:16:55.473-0300][0.244s][info][gc          ] GC(3) Major Collection (Warmup)
+[2026-12-12T17:16:59.466-0300][4.238s][info][gc,stats    ]       Young Pause: Pause Mark Start                              0.006 / 0.040         0.006 / 0.040         0.006 / 0.040         0.006 / 0.040       ms
+[2026-12-12T17:16:59.466-0300][4.238s][info][gc,stats    ]       Young Pause: Pause Mark Start (Major)                      0.008 / 0.016         0.008 / 0.016         0.008 / 0.016         0.008 / 0.016       ms

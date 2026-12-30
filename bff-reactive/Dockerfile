@@ -31,4 +31,4 @@ ENV JAVA_OPTS="-XX:+UseParallelGC \
   -Xmx1536m \
   -Xlog:gc*:file=/results/gc.log:time,uptime,level,tags:filecount=5,filesize=10m"
 
-ENTRYPOINT ["sh", "-c", "java ${JAVA_OPTS} -jar app.jar"]
+ENTRYPOINT ["sh", "-c", "echo '=== Effective JAVA_OPTS ===' && echo \"$JAVA_OPTS\" && echo '===========================' && exec java ${JAVA_OPTS} -jar app.jar"]

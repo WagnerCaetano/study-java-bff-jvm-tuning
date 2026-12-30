@@ -74,7 +74,86 @@ All services run on a shared Docker bridge network (`bff-net`). k6 accesses the 
 
 ---
 
-## Quick Start
+## Automated runs and AI analysis
+
+The quickest way to run the benchmark. Needs Python 3.10+ and Docker; no other packages.
+
+```powershell
+python bench/run.py
+```
+
+This runs every enabled scenario one after another (about 80 minutes for seven), then writes
+`results/<run>/report.md`. Useful variations:
+
+```powershell
+python bench/run.py --list
+```
+
+```powershell
+python bench/run.py --only "blocking-*"
+```
+
+```powershell
+python bench/run.py --quick
+```
+
+```powershell
+python bench/run.py --dry-run
+```
+
+`--quick` is an 80-second smoke run per scenario, useful to check the setup, not to draw conclusions.
+`--dry-run` prints the commands and works without Docker.
+
+### Analysis
+
+`report.md` replaces reading graphs by hand. It runs **the queries of the Grafana dashboard** over each
+test window, adds k6 results and GC log statistics, compares each scenario with its baseline, and marks
+runs that must not be trusted (failed requests, OOM kills, connection pool queueing).
+
+In Claude Code, type `/analyze-bench`. With another assistant, give it `report.md` and ask which scenario
+wins and why. To rebuild a report from a finished run (no Docker needed):
+
+```powershell
+python bench/analyze.py
+```
+
+A panel added to the dashboard is picked up by the next run automatically.
+
+### Saved benchmark snapshots
+
+- [2026-12-29, fast backend (20 ms)](docs/benchmarks/2026-12-29-fast-backend-20ms/README.md): baseline, all scenarios tied.
+
+### Adding a scenario
+
+Add one entry to [`bench/scenarios.json`](bench/scenarios.json):
+
+```json
+{ "id": "blocking-g1", "service": "bff-blocking", "gc": "g1", "compare_to": "blocking-parallelgc-default" }
+```
+
+with `"g1": "-XX:+UseG1GC"` under `gc`. Optional keys: `pool_size`, `env`, `enabled`. A new environment
+variable must also be passed through in `docker-compose.yml`. A new service needs a compose service, a
+Prometheus job with the same name, and an entry in `SERVICES` in `bench/common.py`.
+
+### Outbound connection pool
+
+All three services now use `OUTBOUND_POOL_SIZE=200`. With the library defaults the pool, not the GC,
+decided the result: blocking allowed 5 concurrent backend calls, and reactive rejected most requests.
+The `*-smallpool` scenarios reproduce this:
+
+```powershell
+python bench/run.py --only "*-smallpool"
+```
+
+### Offline tests
+
+```powershell
+python -m unittest discover bench/tests
+```
+
+---
+
+## Quick Start (manual)
 
 ### Step 1: Build All Images
 
@@ -103,9 +182,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 - **Username:** `admin`
 - **Password:** `admin`
 
-Two dashboards are pre-loaded:
-- **"BFF JVM Tuning - Comprehensive"** (16 panels — recommended)
-- **"BFF JVM Tuning Overview"** (9 panels — original)
+One dashboard is pre-loaded: **"BFF JVM Tuning - Comprehensive"**.
 
 ---
 
@@ -153,7 +230,7 @@ docker compose ps
 docker compose run --rm -e BASE_URL=http://bff-blocking:8080 -e SCENARIO_NAME=blocking-parallelgc-default k6 run --out json=//results/blocking-parallelgc-default.json //k6/stress-test.js
 
 # Rename the GC log before the next test
-move results\gc.log results\gc-blocking-parallelgc-default.log
+mv results/gc.log results/gc-blocking-parallelgc-default.log
 
 # Stop ONLY the SUT (keeps mock-backend, prometheus, grafana running)
 docker compose stop bff-blocking && docker compose rm -f bff-blocking
@@ -174,13 +251,13 @@ These parameters were derived from real production GC tuning iterations. They fi
 docker compose stop bff-blocking && docker compose rm -f bff-blocking
 
 # Start with production-tuned ParallelGC flags
-docker compose --profile blocking up -d bff-blocking -e "JAVA_OPTS=-XX:+UseParallelGC -XX:MaxGCPauseMillis=200 -XX:GCTimeRatio=9 -XX:SurvivorRatio=4 -XX:ParallelGCThreads=2 -XX:NewSize=650m -XX:MaxNewSize=750m -XX:-UseAdaptiveSizePolicy -XX:MaxHeapFreeRatio=100 -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/gc.log:time,uptime,level,tags:filecount=5,filesize=10m"
+SUT_JAVA_OPTS="-XX:+UseParallelGC -XX:MaxGCPauseMillis=200 -XX:GCTimeRatio=9 -XX:SurvivorRatio=4 -XX:ParallelGCThreads=2 -XX:NewSize=650m -XX:MaxNewSize=750m -XX:-UseAdaptiveSizePolicy -XX:MaxHeapFreeRatio=100 -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/gc.log:time,uptime,level,tags:filecount=5,filesize=10m" docker compose --profile blocking up -d bff-blocking
 
 docker compose ps
 
 docker compose run --rm -e BASE_URL=http://bff-blocking:8080 -e SCENARIO_NAME=blocking-parallelgc-tuned k6 run --out json=//results/blocking-parallelgc-tuned.json //k6/stress-test.js
 
-move results\gc.log results\gc-blocking-parallelgc-tuned.log
+mv results/gc.log results/gc-blocking-parallelgc-tuned.log
 docker compose stop bff-blocking && docker compose rm -f bff-blocking
 ```
 
@@ -192,7 +269,7 @@ docker compose stop bff-blocking && docker compose rm -f bff-blocking
 docker compose stop bff-blocking && docker compose rm -f bff-blocking
 
 # Start with ZGC flags by overriding JAVA_OPTS
-docker compose --profile blocking up -d bff-blocking -e "JAVA_OPTS=-XX:+UseZGC -XX:+ZGenerational -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/gc.log:time,uptime,level,tags:filecount=5,filesize=10m"
+SUT_JAVA_OPTS="-XX:+UseZGC -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/gc.log:time,uptime,level,tags:filecount=5,filesize=10m" docker compose --profile blocking up -d bff-blocking
 
 docker compose ps
 
@@ -221,7 +298,7 @@ docker compose stop bff-reactive && docker compose rm -f bff-reactive
 ### Scenario 5: BFF-Reactive + ParallelGC (Production-Tuned)
 
 ```bash
-docker compose --profile reactive up -d bff-reactive -e "JAVA_OPTS=-XX:+UseParallelGC -XX:MaxGCPauseMillis=200 -XX:GCTimeRatio=9 -XX:SurvivorRatio=4 -XX:ParallelGCThreads=2 -XX:NewSize=650m -XX:MaxNewSize=750m -XX:-UseAdaptiveSizePolicy -XX:MaxHeapFreeRatio=100 -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/gc.log:time,uptime,level,tags:filecount=5,filesize=10m"
+SUT_JAVA_OPTS="-XX:+UseParallelGC -XX:MaxGCPauseMillis=200 -XX:GCTimeRatio=9 -XX:SurvivorRatio=4 -XX:ParallelGCThreads=2 -XX:NewSize=650m -XX:MaxNewSize=750m -XX:-UseAdaptiveSizePolicy -XX:MaxHeapFreeRatio=100 -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/gc.log:time,uptime,level,tags:filecount=5,filesize=10m" docker compose --profile reactive up -d bff-reactive
 docker compose ps
 
 docker compose run --rm -e BASE_URL=http://bff-reactive:8080 -e SCENARIO_NAME=reactive-parallelgc-tuned k6 run --out json=//results/reactive-parallelgc-tuned.json //k6/stress-test.js
@@ -235,7 +312,7 @@ docker compose stop bff-reactive && docker compose rm -f bff-reactive
 ### Scenario 6: BFF-Reactive + Generational ZGC
 
 ```bash
-docker compose --profile reactive up -d bff-reactive -e "JAVA_OPTS=-XX:+UseZGC -XX:+ZGenerational -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/gc.log:time,uptime,level,tags:filecount=5,filesize=10m"
+SUT_JAVA_OPTS="-XX:+UseZGC -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/gc.log:time,uptime,level,tags:filecount=5,filesize=10m" docker compose --profile reactive up -d bff-reactive
 docker compose ps
 
 docker compose run --rm -e BASE_URL=http://bff-reactive:8080 -e SCENARIO_NAME=reactive-zgc k6 run --out json=//results/reactive-zgc.json //k6/stress-test.js
@@ -355,7 +432,6 @@ Get-ChildItem results\summary-*.json | ForEach-Object {
 
 ```bash
 -XX:+UseZGC \
--XX:+ZGenerational \
 -Xms1536m \
 -Xmx1536m \
 -Xlog:gc*:file=/results/gc.log:time,uptime,level,tags:filecount=5,filesize=10m
@@ -364,7 +440,6 @@ Get-ChildItem results\summary-*.json | ForEach-Object {
 | Flag | Purpose |
 |------|---------|
 | `-XX:+UseZGC` | Use Z Garbage Collector |
-| `-XX:+ZGenerational` | Enable generational mode (Java 21+) |
 | `-Xms1536m -Xmx1536m` | Fixed heap at 1.5GB |
 | `-Xlog:gc*...` | GC logging with rotation |
 
@@ -378,11 +453,11 @@ Get-ChildItem results\summary-*.json | ForEach-Object {
 
 ## Grafana Dashboards
 
-Two dashboards are auto-provisioned:
+One dashboard is auto-provisioned:
 
 ### BFF JVM Tuning - Comprehensive (recommended)
 
-22 panels in 6 rows:
+Panels grouped in rows:
 
 | Row | Panels |
 |-----|--------|
@@ -392,6 +467,7 @@ Two dashboards are auto-provisioned:
 | **Memory Pool Details** | Eden used vs max, Survivor used vs max, Old Gen used vs max, Thread count, Total heap used vs max |
 | **Threads & Heap** | Live threads, Total heap used vs committed |
 | **Outbound Connection Pool** | Active connections, Idle connections, Pending requests, Pool summary, Utilization % |
+| **Go Runtime** | Throughput, errors, CPU, allocation rate, heap, GC pause and count, goroutines |
 
 Use the **`application` dropdown** at the top to switch between `bff-blocking`, `bff-reactive`, `bff-golang`.
 
@@ -510,12 +586,12 @@ docker compose run --rm -e BASE_URL=http://bff-blocking:8080 -e SCENARIO_NAME=bl
 
 | Service | CPU | RAM | Notes |
 |---------|-----|-----|-------|
-| mock-backend | 0.5 | 512MB | Lightweight Node.js |
+| mock-backend | 1.0 | 512MB | Lightweight Node.js |
 | SUT (active) | 2.0 | 2GB | Java or Go |
 | Prometheus | 1.0 | 1GB | Metrics storage |
 | Grafana | 0.5 | 512MB | Dashboard rendering |
 | k6 (during test) | 1.0 | 512MB | Load generator (one-off) |
-| **Total (peak)** | **5.0** | **~4.5GB** | Leaves 1 core for host OS |
+| **Total (peak)** | **5.5** | **~4.5GB** | Leaves 1 core for host OS |
 
 ---
 
@@ -541,6 +617,37 @@ curl http://localhost:8080/api/data  # Test from host
 1. Check Prometheus targets: [http://localhost:9090/targets](http://localhost:9090/targets)
 2. Ensure the SUT is running and the `application` variable matches
 3. Set time range to "Last 15 minutes"
+
+### Verifying JAVA_OPTS are applied
+
+The container prints the effective `JAVA_OPTS` at startup. After starting a SUT, check the logs:
+
+```bash
+# Quick check — see the JAVA_OPTS that were applied
+docker compose logs bff-blocking 2>&1 | head -5
+
+# Or for reactive
+docker compose logs bff-reactive 2>&1 | head -5
+```
+
+You should see output like:
+```
+=== Effective JAVA_OPTS ===
+-XX:+UseParallelGC -XX:MaxGCPauseMillis=200 -XX:GCTimeRatio=9 ...
+```
+
+**Other verification methods:**
+
+```bash
+# 1. Check the GC log — it shows the JVM flags at the top
+head -20 results/gc.log
+
+# 2. Check the container's environment variable
+docker exec bff-blocking env | grep JAVA_OPTS
+
+# 3. Check the running Java process inside the container
+docker exec bff-blocking ps aux | grep java
+```
 
 ### Port already in use
 

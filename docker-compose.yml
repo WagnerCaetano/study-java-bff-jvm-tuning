@@ -15,7 +15,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '0.5'
+          cpus: '1.0'
           memory: 512M
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/health"]
@@ -83,7 +83,8 @@ services:
     networks:
       - bff-net
     environment:
-      - JAVA_OPTS=-XX:+UseParallelGC -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/gc.log:time,uptime,level,tags:filecount=5,filesize=10m
+      - JAVA_OPTS=${SUT_JAVA_OPTS:--XX:+UseParallelGC -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/gc.log:time,uptime,level,tags:filecount=5,filesize=10m}
+      - OUTBOUND_POOL_SIZE=${OUTBOUND_POOL_SIZE:-200}
     volumes:
       - ./results:/results
     depends_on:
@@ -113,7 +114,8 @@ services:
     networks:
       - bff-net
     environment:
-      - JAVA_OPTS=-XX:+UseParallelGC -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/gc.log:time,uptime,level,tags:filecount=5,filesize=10m
+      - JAVA_OPTS=${SUT_JAVA_OPTS:--XX:+UseParallelGC -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/gc.log:time,uptime,level,tags:filecount=5,filesize=10m}
+      - OUTBOUND_POOL_SIZE=${OUTBOUND_POOL_SIZE:-200}
     volumes:
       - ./results:/results
     depends_on:
@@ -144,6 +146,8 @@ services:
       - bff-net
     environment:
       - GOMAXPROCS=2
+      - GOGC=${GOGC:-100}
+      - OUTBOUND_POOL_SIZE=${OUTBOUND_POOL_SIZE:-200}
     depends_on:
       mock-backend:
         condition: service_healthy

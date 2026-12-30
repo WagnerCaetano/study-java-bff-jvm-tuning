@@ -4,6 +4,8 @@ import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.binder.MeterBinder;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestClientCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,14 +16,20 @@ import org.springframework.web.client.RestClient;
 public class RestClientConfig {
 
     @Bean
-    public PoolingHttpClientConnectionManager connectionManager() {
-        // Default pool: maxTotal=25, defaultMaxPerRoute=5
-        // Keeping defaults to observe behavior — tune later.
-        return new PoolingHttpClientConnectionManager();
+    public PoolingHttpClientConnectionManager connectionManager(
+            @Value("${OUTBOUND_POOL_SIZE:200}") int poolSize) {
+        // OUTBOUND_POOL_SIZE=0 keeps the library defaults (maxTotal=25, maxPerRoute=5),
+        // which caps this service at 5 concurrent calls to the single backend route.
+        var builder = PoolingHttpClientConnectionManagerBuilder.create();
+        if (poolSize > 0) {
+            builder.setMaxConnTotal(poolSize).setMaxConnPerRoute(poolSize);
+        }
+        return builder.build();
     }
 
     @Bean
-    public RestClient restClient(RestClient.Builder builder, PoolingHttpClientConnectionManager connectionManager) {
+    public RestClient restClient(RestClient.Builder builder, PoolingHttpClientConnectionManager connectionManager,
+                                 @Value("${MOCK_BACKEND_URL:http://mock-backend:8081}") String backendUrl) {
         var httpClient = org.apache.hc.client5.http.impl.classic.HttpClients.custom()
                 .setConnectionManager(connectionManager)
                 .build();
@@ -29,7 +37,7 @@ public class RestClientConfig {
         HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory(httpClient);
 
         return builder
-                .baseUrl("http://mock-backend:8081")
+                .baseUrl(backendUrl)
                 .requestFactory(factory)
                 .build();
     }

@@ -7,7 +7,7 @@ Usage:
 
 Output:
     - Prints a readable summary to stdout
-    - Saves a compact JSON summary to results/summary-<filename>.json
+    - Saves a compact JSON summary to results/summary-detailed-<filename>.json
 """
 
 import json
@@ -239,7 +239,7 @@ def analyze_k6_json(filepath):
     
     # Save summary JSON
     base_name = os.path.splitext(os.path.basename(filepath))[0]
-    summary_path = os.path.join(os.path.dirname(filepath), f"summary-{base_name}.json")
+    summary_path = os.path.join(os.path.dirname(filepath), f"summary-detailed-{base_name}.json")
     with open(summary_path, 'w', encoding='utf-8') as f:
         json.dump(summary, f, indent=2)
     print(f"\n  Summary saved to: {summary_path}")

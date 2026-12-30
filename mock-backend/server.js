@@ -1,6 +1,6 @@
 const http = require('http');
 
-const PORT = 8081;
+const PORT = process.env.PORT || 8081;
 const LATENCY_MS = 20;
 
 // Pre-generate a ~50KB JSON payload at startup
@@ -27,8 +27,8 @@ function generatePayload() {
     return JSON.stringify({ data: items, total: items.length, timestamp: new Date().toISOString() });
 }
 
-const payload = generatePayload();
-const payloadSize = Buffer.byteLength(payload);
+const payload = Buffer.from(generatePayload());
+const payloadSize = payload.length;
 console.log(`Payload generated: ${payloadSize} bytes (~${(payloadSize / 1024).toFixed(1)} KB)`);
 
 const server = http.createServer((req, res) => {
@@ -44,6 +44,7 @@ const server = http.createServer((req, res) => {
         setTimeout(() => {
             res.writeHead(200, {
                 'Content-Type': 'application/json',
+                'Content-Length': payloadSize,
                 'X-Payload-Size': payloadSize
             });
             res.end(payload);

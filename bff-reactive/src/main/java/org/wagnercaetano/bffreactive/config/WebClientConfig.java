@@ -1,5 +1,6 @@
 package org.wagnercaetano.bffreactive.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
@@ -13,25 +14,24 @@ import java.time.Duration;
 public class WebClientConfig {
 
     @Bean
-    public WebClient webClient(WebClient.Builder builder) {
-        // Named ConnectionProvider so Reactor Netty registers pool metrics with Micrometer:
-        //   reactor.netty.connection.provider.active.connections  (gauge)
-        //   reactor.netty.connection.provider.idle.connections    (gauge)
-        //   reactor.netty.connection.provider.pending.connections (gauge)
-        //
-        // Default pool size = 2 * availableProcessors.
-        // Keeping defaults to observe the bottleneck — tune later.
+    public WebClient webClient(WebClient.Builder builder,
+                               @Value("${OUTBOUND_POOL_SIZE:200}") int poolSize,
+                               @Value("${MOCK_BACKEND_URL:http://mock-backend:8081}") String backendUrl) {
+        // OUTBOUND_POOL_SIZE=0 reproduces the small pool: 2 * CPUs connections and only
+        // 4 * CPUs queued requests; everything beyond that is rejected with a 5xx.
+        int cpus = Runtime.getRuntime().availableProcessors();
         ConnectionProvider provider = ConnectionProvider.builder("mock-backend")
-                .maxConnections(2 * Runtime.getRuntime().availableProcessors())
-                .pendingAcquireMaxCount(2 * 2 * Runtime.getRuntime().availableProcessors())
+                .maxConnections(poolSize > 0 ? poolSize : 2 * cpus)
+                .pendingAcquireMaxCount(poolSize > 0 ? -1 : 4 * cpus) // -1 = unbounded queue
                 .pendingAcquireTimeout(Duration.ofSeconds(45))
+                .metrics(true) // without this no reactor_netty_connection_provider_* metrics exist
                 .build();
 
         HttpClient httpClient = HttpClient.create(provider)
                 .responseTimeout(Duration.ofSeconds(10));
 
         return builder
-                .baseUrl("http://mock-backend:8081")
+                .baseUrl(backendUrl)
                 .clientConnector(new ReactorClientHttpConnector(httpClient))
                 .build();
     }

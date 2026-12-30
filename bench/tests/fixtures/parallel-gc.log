@@ -1,0 +1,24 @@
+[2026-12-12T17:16:50.781-0300][0.077s][info][gc          ] GC(0) Pause Young (Allocation Failure) 65M->1M(245M) 0.841ms
+[2026-12-12T17:16:50.785-0300][0.082s][info][gc          ] GC(1) Pause Young (Allocation Failure) 65M->1M(245M) 0.393ms
+[2026-12-12T17:16:50.789-0300][0.086s][info][gc          ] GC(2) Pause Young (Allocation Failure) 65M->2M(245M) 0.446ms
+[2026-12-12T17:16:50.792-0300][0.088s][info][gc          ] GC(3) Pause Young (Allocation Failure) 66M->2M(245M) 0.426ms
+[2026-12-12T17:16:50.794-0300][0.090s][info][gc          ] GC(4) Pause Young (Allocation Failure) 66M->2M(245M) 0.392ms
+[2026-12-12T17:16:50.797-0300][0.093s][info][gc          ] GC(5) Pause Young (Allocation Failure) 66M->3M(253M) 0.639ms
+[2026-12-12T17:16:50.802-0300][0.099s][info][gc          ] GC(6) Pause Young (Allocation Failure) 83M->3M(253M) 1.066ms
+[2026-12-12T17:16:50.807-0300][0.103s][info][gc          ] GC(7) Pause Young (Allocation Failure) 83M->3M(253M) 0.403ms
+[2026-12-12T17:16:50.810-0300][0.106s][info][gc          ] GC(8) Pause Young (Allocation Failure) 83M->4M(253M) 0.386ms
+[2026-12-12T17:16:50.814-0300][0.111s][info][gc          ] GC(9) Pause Young (Allocation Failure) 84M->4M(253M) 0.394ms
+[2026-12-12T17:16:50.818-0300][0.115s][info][gc          ] GC(10) Pause Young (Allocation Failure) 84M->5M(253M) 0.632ms
+[2026-12-12T17:16:50.822-0300][0.119s][info][gc          ] GC(11) Pause Young (Allocation Failure) 85M->6M(253M) 0.361ms
+[2026-12-12T17:16:50.826-0300][0.122s][info][gc          ] GC(12) Pause Young (Allocation Failure) 86M->6M(253M) 0.342ms
+[2026-12-12T17:16:50.830-0300][0.127s][info][gc          ] GC(13) Pause Young (Allocation Failure) 86M->6M(253M) 0.414ms
+[2026-12-12T17:16:50.835-0300][0.132s][info][gc          ] GC(14) Pause Young (Allocation Failure) 86M->7M(253M) 0.587ms
+[2026-12-12T17:16:50.840-0300][0.136s][info][gc          ] GC(15) Pause Young (Allocation Failure) 87M->8M(253M) 0.442ms
+[2026-12-12T17:16:50.845-0300][0.142s][info][gc          ] GC(16) Pause Young (Allocation Failure) 88M->8M(253M) 0.981ms
+[2026-12-12T17:16:50.852-0300][0.148s][info][gc          ] GC(17) Pause Young (Allocation Failure) 88M->8M(253M) 0.392ms
+[2026-12-12T17:16:50.857-0300][0.153s][info][gc          ] GC(18) Pause Young (Allocation Failure) 88M->9M(253M) 0.866ms
+[2026-12-12T17:16:50.861-0300][0.157s][info][gc          ] GC(19) Pause Young (Allocation Failure) 89M->9M(254M) 0.305ms
+[2026-12-12T17:16:50.780-0300][0.076s][info][gc,start    ] GC(0) Pause Young (Allocation Failure)
+[2026-12-12T17:16:50.785-0300][0.081s][info][gc,start    ] GC(1) Pause Young (Allocation Failure)
+[2026-12-12T17:16:50.789-0300][0.085s][info][gc,start    ] GC(2) Pause Young (Allocation Failure)
+[2026-12-12T17:16:54.772-0300][4.068s][info][gc             ] GC(896) Pause Full (System.gc()) 152M->1M(254M) 2.244ms
