@@ -12,10 +12,12 @@ services:
       - "8081:8081"
     networks:
       - bff-net
+    environment:
+      - MOCK_WORKERS=${MOCK_WORKERS:-1}
     deploy:
       resources:
         limits:
-          cpus: '1.0'
+          cpus: '${MOCK_CPUS:-1.0}'
           memory: 512M
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/health"]
@@ -185,8 +187,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '1.0'
-          memory: 1G
+          cpus: '${K6_CPUS:-1.0}'
+          memory: ${K6_MEMORY:-1G}
 
 networks:
   bff-net:

@@ -110,6 +110,37 @@ def steady_window(meta):
     return (start, end) if end > start else (meta["start"], meta["end"])
 
 
+def analyze_capacity(meta, k6):
+    """Last rate the service sustained before the first step that failed."""
+    slo = meta["capacity"]["slo_p95_ms"]
+    steps, max_rate, first_failure = [], 0, None
+    for step in k6["steps"]:
+        reasons = []
+        if step["achieved"] < 0.97 * step["rate"]:
+            reasons.append(f"only {step['achieved']:,.0f} req/s done")
+        if step["failed_rate"] > 0.01:
+            reasons.append(f"{100 * step['failed_rate']:.1f}% failed")
+        if step["latency_ms"]["p95"] > slo:
+            reasons.append(f"p95 {step['latency_ms']['p95']:,.0f} ms over the {slo} ms goal")
+        if first_failure is None:
+            if reasons:
+                first_failure = step["rate"]
+            else:
+                max_rate = step["rate"]
+        steps.append(step | {"problems": reasons})
+    return {"max_rate": max_rate, "first_failing_rate": first_failure, "steps": steps}
+
+
+def capacity_window(meta, capacity):
+    """Time from the first step to the end of the first failing one."""
+    if not meta.get("start"):
+        return None
+    rates = meta["capacity"]["rates"]
+    last = rates.index(capacity["first_failing_rate"]) if capacity["first_failing_rate"] else len(rates) - 1
+    begin = meta["start"] + meta["warmup_sec"]
+    return begin, begin + (last + 1) * meta["step_sec"]
+
+
 def load_json(path):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
@@ -117,7 +148,12 @@ def load_json(path):
 def analyze_scenario(folder):
     meta = load_json(folder / "meta.json") or {"id": folder.name}
     k6 = load_json(folder / "k6-summary.json")
-    window = steady_window(meta)
+    capacity = analyze_capacity(meta, k6) if meta.get("capacity") and k6 else None
+    window = capacity_window(meta, capacity) if capacity else steady_window(meta)
+    resources = {}
+    for sample in load_json(folder / "resources.json") or []:
+        if not window or window[0] <= sample["time"] <= window[1]:
+            resources.setdefault(sample["name"], []).append(sample)
     series = []
     for item in load_json(folder / "metrics.json") or []:
         stats = series_stats(item["values"], window)
@@ -161,6 +197,7 @@ def analyze_scenario(folder):
         "cpu_pct": None if cpu is None else 100 * cpu,
         "alloc_mb_s": None if alloc is None else alloc / 1048576,
         "promoted_mb_s": None if promoted is None else promoted / 1048576,
+        "container_mb": max((s["mem_mb"] for s in resources.get(meta.get("service"), [])), default=None),
         "heap_max_mb": None if heap is None else heap / 1048576,
     }
     if gc and duration:
@@ -175,7 +212,10 @@ def analyze_scenario(folder):
         go_pause = find("rate(go_gc_duration_seconds_sum", reduce=max)
         headline["gc_pause_avg_ms"] = go_pause
 
-    result = {"meta": meta, "headline": headline, "gc_log": gc, "k6": k6, "series": series}
+    result = {"meta": meta, "headline": headline, "gc_log": gc, "k6": k6, "series": series,
+              "capacity": capacity,
+              "helper_cpu": {name: percentile([s["cpu_pct"] for s in resources[name]], 0.95)
+                             for name in ("mock-backend", "k6") if name in resources}}
     result["findings"] = findings(result)
     return result
 
@@ -190,11 +230,21 @@ def findings(result):
         notes.append("INVALID: the SUT container was OOM-killed or restarted during the run")
     if result["k6"] is None:
         notes.append("INVALID: no k6 summary")
+    elif result["capacity"]:
+        if result["capacity"]["first_failing_rate"] is None:
+            notes.append("NOTE: the service never broke; add higher rates to find its limit")
+        elif not result["capacity"]["max_rate"]:
+            notes.append("WARNING: the first rate already failed; add lower rates")
     elif head["error_pct"] > 1:
         notes.append(f"INVALID: {head['error_pct']:.1f}% of requests failed; fast failures distort latency and GC load")
     if (head.get("min_ms") or 0) < 0:
         notes.append("INVALID: negative latencies, so the clock jumped during the test; "
                      "fix the host clock and run again")
+    for name, limit in (("mock-backend", meta.get("mock_cpus")), ("k6", meta.get("k6_cpus"))):
+        used = result["helper_cpu"].get(name)
+        if used and limit and used > 85 * limit:
+            notes.append(f"WARNING: {name} used {used / limit:.0f}% of its CPU limit; "
+                         "it may be the bottleneck instead of the service")
     if not series:
         notes.append("WARNING: no Prometheus series; server-side columns are empty")
 
@@ -208,7 +258,7 @@ def findings(result):
                      "latency is bound by the connection pool, not by GC or the runtime")
     if head.get("cpu_pct") and head["cpu_pct"] > 90:
         notes.append(f"NOTE: CPU saturated ({head['cpu_pct']:.0f}% of the limit); CPU caps throughput")
-    if head.get("cpu_pct") is not None and head["cpu_pct"] < 40 and head.get("p50_ms", 0) > 60:
+    if not result["capacity"] and head.get("cpu_pct") is not None and head["cpu_pct"] < 40 and head.get("p50_ms", 0) > 60:
         notes.append("WARNING: low CPU but high latency; something outside the SUT (backend, pool, k6) is the limit")
     if gc:
         if gc["full_gcs"]:
@@ -229,7 +279,8 @@ def findings(result):
 COLUMNS = [
     ("req_per_sec", "req/s", 0), ("p50_ms", "p50 ms", 1), ("p95_ms", "p95 ms", 1), ("p99_ms", "p99 ms", 1),
     ("service_p95_ms", "service p95", 1), ("service_p99_ms", "service p99", 1), ("error_pct", "errors %", 2), ("cpu_pct", "CPU %", 0), ("alloc_mb_s", "alloc MB/s", 0),
-    ("promoted_mb_s", "promoted MB/s", 2), ("heap_max_mb", "heap max MB", 0), ("gc_pause_avg_ms", "GC avg ms", 2),
+    ("promoted_mb_s", "promoted MB/s", 2), ("heap_max_mb", "heap max MB", 0),
+    ("container_mb", "container MB", 0), ("gc_pause_avg_ms", "GC avg ms", 2),
     ("gc_pause_max_ms", "GC max ms", 1), ("gc_pause_time_pct", "GC time %", 2), ("full_gcs", "full GCs", 0),
 ]
 COMPARED = [("req_per_sec", "req/s"), ("p50_ms", "p50"), ("p95_ms", "p95"), ("p99_ms", "p99"),
@@ -249,7 +300,25 @@ def fmt_unit(value, unit):
     return f"{value:,.2f}"
 
 
+def capacity_table(results):
+    lines = ["## Capacity", "",
+             "Highest request rate each service sustained: at least 97% of it done, under 1% failed, p95 within the goal.",
+             "CPU, memory and GC cover the steps up to the first failing one.", "",
+             "| scenario | sustained req/s | p95 there, ms | next rate failed because | CPU % | container MB |",
+             "|---|---|---|---|---|---|"]
+    for sid, result in results.items():
+        steps = result["capacity"]["steps"]
+        best = next((s for s in steps if s["rate"] == result["capacity"]["max_rate"]), None)
+        failed = next((s for s in steps if s["problems"]), None)
+        why = f"{failed['rate']:,}: {'; '.join(failed['problems'])}" if failed else "never failed"
+        lines.append(f"| {sid} | {result['capacity']['max_rate']:,} | {fmt(best and best['latency_ms']['p95'], 1)} | {why} | "
+                     f"{fmt(result['headline'].get('cpu_pct'), 0)} | {fmt(result['headline'].get('container_mb'), 0)} |")
+    return lines + [""]
+
+
 def markdown(run_name, results):
+    capacity = {sid: r for sid, r in results.items() if r.get("capacity")}
+    steady = {sid: r for sid, r in results.items() if sid not in capacity}
     lines = [
         f"# Benchmark run `{run_name}`",
         "",
@@ -258,20 +327,26 @@ def markdown(run_name, results):
         "Service p95/p99 come from the services' own timers; trust them over k6 if the Docker clock was corrected.",
         "They are estimated from histogram buckets, which differ between Go and Java.",
         "`-` means not measured. k6 is a closed loop (fixed VUs), so throughput and latency move together.",
+        "`container MB` is the real memory of the whole container; use it to compare Go with Java.",
         "",
-        "## Comparison",
-        "",
-        "| scenario | " + " | ".join(label for _, label, _ in COLUMNS) + " |",
-        "|---" * (len(COLUMNS) + 1) + "|",
     ]
-    for sid, result in results.items():
+    if capacity:
+        lines += capacity_table(capacity)
+    if steady:
+        lines += [
+            "## Comparison",
+            "",
+            "| scenario | " + " | ".join(label for _, label, _ in COLUMNS) + " |",
+            "|---" * (len(COLUMNS) + 1) + "|",
+        ]
+    for sid, result in steady.items():
         invalid = any(n.startswith("INVALID") for n in result["findings"])
         cells = [fmt(result["headline"].get(key), digits) for key, _, digits in COLUMNS]
         lines.append(f"| {sid}{' (INVALID)' if invalid else ''} | " + " | ".join(cells) + " |")
 
     deltas = []
-    for sid, result in results.items():
-        base = results.get(result["meta"].get("compare_to"))
+    for sid, result in steady.items():
+        base = steady.get(result["meta"].get("compare_to"))
         if not base:
             continue
         parts = []
@@ -303,6 +378,13 @@ def markdown(run_name, results):
             lines.append(f"- JAVA_OPTS: `{meta['java_opts']}`")
         if meta.get("env"):
             lines.append(f"- env: `{meta['env']}`")
+        if result.get("capacity"):
+            lines += ["", "| offered req/s | done req/s | p50 ms | p95 ms | p99 ms | failed % | problems |", "|---" * 7 + "|"]
+            for step in result["capacity"]["steps"]:
+                ms = step["latency_ms"]
+                lines.append(f"| {step['rate']:,} | {step['achieved']:,.0f} | {ms['p50']:,.1f} | {ms['p95']:,.1f} | "
+                             f"{ms['p99']:,.1f} | {100 * step['failed_rate']:.2f} | {'; '.join(step['problems']) or 'none'} |")
+            lines.append("")
         if result["gc_log"]:
             lines.append("- GC log: " + ", ".join(f"{k}={v}" for k, v in result["gc_log"].items() if v is not None))
         if result["series"]:
@@ -324,7 +406,7 @@ def analyze_run(run_dir):
     if not results:
         raise SystemExit(f"No scenario folders in {run_dir}")
     (run_dir / "report.md").write_text(markdown(run_dir.name, results), encoding="utf-8")
-    compact = {sid: {k: r[k] for k in ("meta", "headline", "gc_log", "findings")} for sid, r in results.items()}
+    compact = {sid: {k: r[k] for k in ("meta", "headline", "gc_log", "capacity", "helper_cpu", "findings")} for sid, r in results.items()}
     (run_dir / "report.json").write_text(json.dumps(compact, indent=2), encoding="utf-8")
     return run_dir / "report.md"
 

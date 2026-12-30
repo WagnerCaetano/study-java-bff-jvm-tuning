@@ -15,6 +15,9 @@ description: Analyze a BFF benchmark run (latency, throughput, GC, memory, conne
    - **Why:** tie each difference to evidence (GC pause time, Full GCs, promotion rate, allocation rate,
      CPU, pool pending). Say "not explained by the data" when it isn't.
    - **Next experiment:** at most three concrete entries to add to `bench/scenarios.json`.
+   For `capacity-*` runs, compare the sustained rate, and check the k6 and mock-backend CPU warnings before
+   crediting a limit to the service. For `heap-*` runs, an `INVALID` caused by failed requests is the finding
+   itself: that heap is too small for the load. Compare Go and Java memory with `container MB`, not heap.
 4. Each scenario ran once. Treat differences under about 5% as noise.
 
 Raw data, only if the report is not enough: `results/<run>/<scenario>/` has `metrics.json` (time series),

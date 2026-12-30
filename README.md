@@ -133,6 +133,30 @@ They share the `slow` profile in `bench/scenarios.json`: 600 users, a 900 ms tim
 worker threads for blocking. About 0.5% of requests hit the timeout on purpose and return 504.
 Compare them with each other, not with the fast scenarios: the work per request is different.
 
+### Capacity scenarios: how much can each service take?
+
+The other scenarios use a fixed number of users, which caps the request rate. The `capacity-*` ones raise the rate
+in steps, whether or not the service keeps up, and report the last rate it sustained: at least 97% of requests
+done, under 1% failed and p95 within the goal (100 ms for the fast backend, 900 ms for the slow one).
+
+```powershell
+python bench/run.py --only "capacity-*"
+```
+
+k6 and the mock get more CPU here (4 and 2 cores), so the Docker VM needs 8 or more. The report warns when either
+was close to its limit, because then it may have been the bottleneck instead of the service.
+
+### Small-heap scenarios: how little memory does Java need?
+
+The `heap-*` scenarios repeat the slow-backend load on reactive with 1024, 512 and 256 MB heaps. Run them together
+with the 1536 MB references. Failures at the smallest sizes are a result, not a mistake.
+
+```powershell
+python bench/run.py --only "heap-*" slow-reactive-zgc slow-reactive-parallelgc-default slow-golang
+```
+
+The `container MB` column shows the real memory of the whole container. Use it to compare Go with Java.
+
 ### Saved benchmark snapshots
 
 - [2026-12-29, fast backend (20 ms)](docs/benchmarks/2026-12-29-fast-backend-20ms/README.md): baseline, all scenarios tied.

@@ -1,4 +1,5 @@
 const http = require('http');
+const cluster = require('cluster');
 
 const PORT = process.env.PORT || 8081;
 const LATENCY_MS = 20;
@@ -73,7 +74,11 @@ const server = http.createServer((req, res) => {
     res.end(JSON.stringify({ error: 'Not Found' }));
 });
 
-server.listen(PORT, '0.0.0.0', () => {
+// One process handles the normal scenarios; capacity tests need more than one CPU core.
+const WORKERS = Number(process.env.MOCK_WORKERS || 1);
+if (WORKERS > 1 && cluster.isPrimary) {
+    for (let i = 0; i < WORKERS; i++) cluster.fork();
+} else server.listen(PORT, '0.0.0.0', () => {
     console.log(`Mock Backend listening on port ${PORT}`);
     console.log(`  GET /api/data  -> ${payloadSize} bytes with ${LATENCY_MS}ms delay`);
     console.log(`  GET /health    -> health check`);

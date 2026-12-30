@@ -220,6 +220,9 @@ GC (from gc.log)
 - The `slow-*` scenarios (disabled by default, run with `--only "slow-*"`) use `/api/aggregate`: three sequential
   calls to the mock's `/api/part/1..3`, 400-600 ms in total, `OUTBOUND_TIMEOUT_MS=900`. About 0.5% 504s are expected,
   and reactive logs a `ReadTimeoutException` for each.
+- `capacity-*` scenarios use `k6/capacity-test.js` (open model, stepped rates); `heap-*` set a smaller Java heap.
+  Both are disabled by default. `MOCK_CPUS`, `MOCK_WORKERS`, `K6_CPUS` and `K6_MEMORY` resize the test tools per scenario.
+- A test checks that the default seven scenarios still match the settings in the committed 2026-12-29 snapshot.
 - Frozen result snapshots live in `docs/benchmarks/<date>-<name>/`. Never edit an existing one.
 - JVM flags for Compose come from `SUT_JAVA_OPTS`.
 

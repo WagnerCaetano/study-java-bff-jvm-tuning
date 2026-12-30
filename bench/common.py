@@ -41,7 +41,8 @@ def java_opts(registry, scenario, gclog):
     """JVM flags for a scenario, or None for non-JVM services."""
     if "gc" not in scenario:
         return None
-    return f"{registry['gc'][scenario['gc']]} {registry['java_common'].format(gclog=gclog)}"
+    heap = scenario.get("heap", registry["defaults"]["heap"])
+    return f"{registry['gc'][scenario['gc']]} {registry['java_common'].format(gclog=gclog, heap=heap)}"
 
 
 def dashboard_queries(application, path=DASHBOARD_FILE):

@@ -100,6 +100,31 @@ class RegistryTest(unittest.TestCase):
             run.seconds("10")
 
 
+    def test_baseline_settings_still_match_the_committed_snapshot(self):
+        registry = common.load_registry()
+        snapshot = common.ROOT / "docs" / "benchmarks" / "2026-12-29-fast-backend-20ms" / "scenarios"
+        for scenario in run.select(registry["scenarios"]):
+            old = json.loads((snapshot / scenario["id"] / "meta.json").read_text(encoding="utf-8"))
+            new = run.plan(registry, scenario, "20261229-194819", registry["defaults"])["meta"]
+            for key in ("service", "java_opts", "env", "pool_size", "vus", "ramp_sec", "sustain"):
+                self.assertEqual(old[key], new[key], f"{scenario['id']}: {key} changed")
+
+    def test_heap_and_capacity_settings(self):
+        registry = common.load_registry()
+        by_id = {s["id"]: run.plan(registry, s, "run", registry["defaults"]) for s in registry["scenarios"]}
+        self.assertIn("-Xms256m -Xmx256m", by_id["heap-reactive-zgc-256m"]["meta"]["java_opts"])
+        spec = by_id["capacity-fast-golang"]
+        self.assertIn("/k6/capacity-test.js", spec["k6"])
+        self.assertIn("RATES=2000,2500,3000,3500,4000,4500,5000,5500,6000", spec["k6"])
+        self.assertEqual((4.0, 2.0), (spec["meta"]["k6_cpus"], spec["meta"]["mock_cpus"]))
+
+    def test_docker_stats(self):
+        line = json.dumps({"Name": "proj-k6-run-ab12", "CPUPerc": "73.5%", "MemUsage": "1.5GiB / 3GiB"})
+        self.assertEqual({"name": "k6", "cpu_pct": 73.5, "mem_mb": 1536.0}, run.parse_stats(line, "bff-golang"))
+        other = json.dumps({"Name": "grafana", "CPUPerc": "1%", "MemUsage": "45.7MiB / 512MiB"})
+        self.assertIsNone(run.parse_stats(other, "bff-golang"))
+
+
 class GcLogTest(unittest.TestCase):
     def test_parallel_log(self):
         stats = analyze.parse_gc_logs([FIXTURES / "parallel-gc.log"])
@@ -160,6 +185,31 @@ class PipelineTest(unittest.TestCase):
         (folder / "meta.json").write_text('{"id": "bad", "status": "ok"}', encoding="utf-8")
         (folder / "k6-summary.json").write_text(json.dumps(k6_summary(ok=300)), encoding="utf-8")
         self.assertTrue(analyze.analyze_scenario(folder)["findings"][0].startswith("INVALID: 70.0%"))
+
+    def test_capacity_report(self):
+        def step(rate, achieved, p95=30.0, failed=0.0):
+            return {"rate": rate, "achieved": achieved, "failed_rate": failed,
+                    "latency_ms": {"p50": 21.0, "p95": p95, "p99": p95}}
+
+        folder = self.run_dir / "cap"
+        folder.mkdir(parents=True)
+        meta = {"id": "cap", "service": "bff-golang", "start": 1000, "end": 1165, "warmup_sec": 30, "step_sec": 45,
+                "k6_cpus": 4.0, "mock_cpus": 2.0,
+                "capacity": {"rates": [1000, 2000, 3000], "slo_p95_ms": 100}}
+        # the last step recovers by luck: only rates before the first failure count
+        summary = k6_summary(ok=500) | {"steps": [step(1000, 999), step(2000, 1500, p95=400.0), step(3000, 3000)]}
+        samples = [{"time": 1100, "name": "bff-golang", "cpu_pct": 190, "mem_mb": 60},
+                   {"time": 1100, "name": "k6", "cpu_pct": 390, "mem_mb": 900},
+                   {"time": 1160, "name": "bff-golang", "cpu_pct": 200, "mem_mb": 999}]
+        for name, data in (("meta", meta), ("k6-summary", summary), ("resources", samples)):
+            (folder / f"{name}.json").write_text(json.dumps(data), encoding="utf-8")
+        result = analyze.analyze_scenario(folder)
+        self.assertEqual((1000, 2000), (result["capacity"]["max_rate"], result["capacity"]["first_failing_rate"]))
+        self.assertEqual(60, result["headline"]["container_mb"])
+        self.assertIn("k6 used 98% of its CPU limit", " ".join(result["findings"]))
+        self.assertNotIn("INVALID", " ".join(result["findings"]))
+        self.assertIn("| cap | 1,000 | 30.0 | 2,000: only 1,500 req/s done; p95 400 ms over the 100 ms goal |",
+                      analyze.markdown("run", {"cap": result}))
 
     def test_negative_latency_invalidates_a_scenario(self):
         folder = self.run_dir / "jump"
