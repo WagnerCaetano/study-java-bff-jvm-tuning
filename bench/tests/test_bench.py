@@ -217,7 +217,12 @@ class PipelineTest(unittest.TestCase):
         summary = k6_summary()
         summary["latency_ms"]["min"] = -37000.0
         (folder / "k6-summary.json").write_text(json.dumps(summary), encoding="utf-8")
-        self.assertIn("negative latencies", " ".join(analyze.analyze_scenario(folder)["findings"]))
+        self.assertIn("INVALID: negative latencies", " ".join(analyze.analyze_scenario(folder)["findings"]))
+        summary["latency_ms"]["min"] = -140.0  # a small correction touches too few requests to matter
+        (folder / "k6-summary.json").write_text(json.dumps(summary), encoding="utf-8")
+        findings = " ".join(analyze.analyze_scenario(folder)["findings"])
+        self.assertIn("small clock corrections", findings)
+        self.assertNotIn("INVALID", findings)
 
 
 if __name__ == "__main__":

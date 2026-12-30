@@ -237,7 +237,10 @@ def findings(result):
             notes.append("WARNING: the first rate already failed; add lower rates")
     elif head["error_pct"] > 1:
         notes.append(f"INVALID: {head['error_pct']:.1f}% of requests failed; fast failures distort latency and GC load")
-    if (head.get("min_ms") or 0) < 0:
+    if -1000 < (head.get("min_ms") or 0) < 0:
+        notes.append("WARNING: small clock corrections during the test gave a few requests a negative time; "
+                     "ignore k6's p99 and maximum and use the service timers")
+    elif (head.get("min_ms") or 0) < 0:
         notes.append("INVALID: negative latencies, so the clock jumped during the test; "
                      "fix the host clock and run again")
     for name, limit in (("mock-backend", meta.get("mock_cpus")), ("k6", meta.get("k6_cpus"))):
