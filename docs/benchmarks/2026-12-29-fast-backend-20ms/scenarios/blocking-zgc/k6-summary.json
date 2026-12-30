@@ -1,0 +1,39 @@
+{
+  "test_run": {
+    "scenario": "blocking-zgc",
+    "base_url": "http://bff-blocking:8080",
+    "test_duration_sec": 627.2104958470001,
+    "timestamp": "2026-12-29T23:23:20.890Z"
+  },
+  "requests": {
+    "total": 1492449,
+    "rate_per_sec": 2379.5025910473028
+  },
+  "status_codes": {
+    "2xx": 1492449,
+    "4xx": 0,
+    "5xx": 0,
+    "timeouts": 0,
+    "other": 0
+  },
+  "latency_ms": {
+    "avg": 22.442352120980637,
+    "min": 19.446666,
+    "med": 20.925307,
+    "max": 858.103505,
+    "p50": 20.925307,
+    "p90": 22.0551844,
+    "p95": 22.8414996,
+    "p99": 39.70200460000002
+  },
+  "iterations": {
+    "total": 1492449,
+    "rate_per_sec": 2379.5025910473028
+  },
+  "errors": {
+    "error_rate": 0,
+    "http_failed_rate": 0
+  },
+  "data_received_mb": 69060.43808841705,
+  "data_sent_mb": 152.29419994354248
+}

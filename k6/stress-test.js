@@ -13,12 +13,14 @@ const status5xx = new Counter('status_5xx');
 const statusTimeout = new Counter('status_timeout');
 const statusOther = new Counter('status_other');
 
-// Test configuration: 10 minutes total
+// Test configuration: 10 minutes total by default, overridable per run
+const VUS = Number(__ENV.VUS || 200);
+
 export const options = {
     stages: [
-        { duration: '1m', target: 200 },   // Ramp up
-        { duration: '8m', target: 200 },   // Sustain
-        { duration: '1m', target: 0 },     // Ramp down
+        { duration: __ENV.RAMP || '1m', target: VUS },     // Ramp up
+        { duration: __ENV.SUSTAIN || '8m', target: VUS },  // Sustain
+        { duration: __ENV.RAMP || '1m', target: 0 },       // Ramp down
     ],
     thresholds: {
         http_req_duration: ['p(50)<100', 'p(95)<500', 'p(99)<1000'],
@@ -158,7 +160,7 @@ export function handleSummary(data) {
         data_sent_mb: m.data_sent ? m.data_sent.values.count / 1024 / 1024 : 0,
     };
 
-    const summaryFile = `/results/summary-${__ENV.SCENARIO_NAME || 'unnamed'}.json`;
+    const summaryFile = __ENV.SUMMARY_PATH || `/results/summary-${__ENV.SCENARIO_NAME || 'unnamed'}.json`;
 
     return {
         stdout: text,

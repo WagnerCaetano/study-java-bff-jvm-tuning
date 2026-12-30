@@ -1,0 +1,17 @@
+{
+  "id": "reactive-zgc",
+  "service": "bff-reactive",
+  "compare_to": "reactive-parallelgc-default",
+  "java_opts": "-XX:+UseZGC -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/20261229-194819/reactive-zgc/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+  "env": null,
+  "pool_size": 200,
+  "vus": 200,
+  "ramp_sec": 60,
+  "sustain": "8m",
+  "start": 1798588017.2441673,
+  "end": 1798588647.259,
+  "status": "ok",
+  "thresholds_passed": true,
+  "oom_killed": false,
+  "restarts": 0
+}

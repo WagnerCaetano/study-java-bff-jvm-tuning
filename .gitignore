@@ -39,8 +39,9 @@ build/
 .DS_Store
 
 ### Results (GC logs, k6 output) ###
-results/*.json
-results/*.log
+results/*
+!results/.gitkeep
+__pycache__/
 
 ### Docker volumes ###
 prometheus-data/

@@ -1,0 +1,17 @@
+{
+  "id": "reactive-parallelgc-default",
+  "service": "bff-reactive",
+  "compare_to": "blocking-parallelgc-default",
+  "java_opts": "-XX:+UseParallelGC -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/20261229-194819/reactive-parallelgc-default/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+  "env": null,
+  "pool_size": 200,
+  "vus": 200,
+  "ramp_sec": 60,
+  "sustain": "8m",
+  "start": 1798586653.327405,
+  "end": 1798587281.773,
+  "status": "ok",
+  "thresholds_passed": true,
+  "oom_killed": false,
+  "restarts": 0
+}

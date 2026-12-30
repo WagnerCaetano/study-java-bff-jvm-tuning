@@ -1,0 +1,19 @@
+{
+  "run_id": "20261229-194819",
+  "load": {
+    "vus": 200,
+    "ramp": "1m",
+    "sustain": "8m",
+    "cooldown_sec": 30,
+    "pool_size": 200
+  },
+  "scenarios": [
+    "blocking-parallelgc-default",
+    "blocking-parallelgc-tuned",
+    "blocking-zgc",
+    "reactive-parallelgc-default",
+    "reactive-parallelgc-tuned",
+    "reactive-zgc",
+    "golang"
+  ]
+}

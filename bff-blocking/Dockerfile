@@ -25,11 +25,8 @@ EXPOSE 8080
 # Default JVM flags (can be overridden via environment variables)
 # GC logs are written to /results/ which is mounted as a volume
 ENV JAVA_OPTS="-XX:+UseParallelGC \
-  -XX:NewRatio=1 \
-  -XX:SurvivorRatio=4 \
-  -XX:-UseAdaptiveSizePolicy \
   -Xms1536m \
   -Xmx1536m \
   -Xlog:gc*:file=/results/gc.log:time,uptime,level,tags:filecount=5,filesize=10m"
 
-ENTRYPOINT ["sh", "-c", "java ${JAVA_OPTS} -jar app.jar"]
+ENTRYPOINT ["sh", "-c", "echo '=== Effective JAVA_OPTS ===' && echo \"$JAVA_OPTS\" && echo '===========================' && exec java ${JAVA_OPTS} -jar app.jar"]

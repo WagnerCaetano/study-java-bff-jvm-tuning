@@ -56,6 +56,7 @@ All services run on a shared Docker bridge network (`bff-net`). k6 runs inside D
 │       └── dashboards/
 │           └── bff-comprehensive.json      # Unified 22-panel dashboard (6 rows, includes connection pool)
 ├── docker-compose.yml          # Profiles: blocking, reactive, golang. k6 service for Docker-based runs
+├── bench/                      # run.py (sequential runner), analyze.py (AI-ready report), scenarios.json, tests/
 ├── results/                    # k6 NDJSON + GC logs + summary JSONs (mounted volume)
 ├── plans/
 │   ├── plan.md                 # Original architecture plan
@@ -106,7 +107,7 @@ Derived from real production GC tuning. Key changes: fixed young gen (650-750m),
 
 ### Generational ZGC
 ```
--XX:+UseZGC -XX:+ZGenerational -Xms1536m -Xmx1536m
+-XX:+UseZGC -Xms1536m -Xmx1536m
 -Xlog:gc*:file=/results/gc.log:time,uptime,level,tags:filecount=5,filesize=10m
 ```
 
@@ -172,7 +173,7 @@ Key metrics exposed by Spring Boot Actuator + Micrometer:
 | `reactor_netty_connection_provider_idle_connections` | Idle connections |
 | `reactor_netty_connection_provider_pending_connections` | Pending requests waiting for connection |
 
-**Key insight**: The reactive variant defaults to `maxConnections = 2 * availableCPUs` (min 8). With 2 CPUs in the container, this means only ~4-8 outbound connections to the mock backend. At 200 concurrent VUs, most requests queue in the connection pool. The `pending` metric reveals this bottleneck.
+**Key insight**: With the small pool (`OUTBOUND_POOL_SIZE=0`) reactive allows 2 * CPUs connections and 4 * CPUs queued requests and rejects the rest; blocking allows 5 connections and queues. Either way the pool decides the result, so the default is now 200 for all three services.
 
 All metrics have an `application` tag (set via `management.metrics.tags.application` in application.yml) with values `bff-blocking`, `bff-reactive`, or `bff-golang`.
 
@@ -208,6 +209,16 @@ GC (from gc.log)
   Allocation rate: ~640 MB/s
   Old Gen growth: 16KB → 262MB over 10 min
 ```
+
+## Automated Runs (preferred)
+
+- `python bench/run.py` runs the scenarios in `bench/scenarios.json` sequentially into `results/<run>/<scenario>/`.
+- `python bench/analyze.py` builds `report.md` / `report.json` from the Grafana dashboard queries, k6 and GC logs.
+- `python -m unittest discover bench/tests` needs neither Docker nor network.
+- Outbound pool size is `OUTBOUND_POOL_SIZE` (default 200; 0 = the small library-style pool). Results taken
+  before this change, including Scenario 1 above, are not comparable.
+- Frozen result snapshots live in `docs/benchmarks/<date>-<name>/`. Never edit an existing one.
+- JVM flags for Compose come from `SUT_JAVA_OPTS`.
 
 ## Cleanup & Data Management
 

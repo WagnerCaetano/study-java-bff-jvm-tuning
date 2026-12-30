@@ -119,22 +119,22 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.50, sum(rate(http_server_requests_seconds_bucket{application=\"$application\"}[30s])) by (le)) * 1000",
+          "expr": "histogram_quantile(0.50, sum(rate(http_server_requests_seconds_bucket{application=\"$application\",uri=\"/api/data\"}[30s])) by (le)) * 1000",
           "legendFormat": "p50",
           "refId": "A"
         },
         {
-          "expr": "histogram_quantile(0.90, sum(rate(http_server_requests_seconds_bucket{application=\"$application\"}[30s])) by (le)) * 1000",
+          "expr": "histogram_quantile(0.90, sum(rate(http_server_requests_seconds_bucket{application=\"$application\",uri=\"/api/data\"}[30s])) by (le)) * 1000",
           "legendFormat": "p90",
           "refId": "B"
         },
         {
-          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"$application\"}[30s])) by (le)) * 1000",
+          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"$application\",uri=\"/api/data\"}[30s])) by (le)) * 1000",
           "legendFormat": "p95",
           "refId": "C"
         },
         {
-          "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"$application\"}[30s])) by (le)) * 1000",
+          "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"$application\",uri=\"/api/data\"}[30s])) by (le)) * 1000",
           "legendFormat": "p99",
           "refId": "D"
         }
@@ -228,7 +228,7 @@
       },
       "targets": [
         {
-          "expr": "sum(rate(http_server_requests_seconds_count{application=\"$application\"}[30s]))",
+          "expr": "sum(rate(http_server_requests_seconds_count{application=\"$application\",uri=\"/api/data\"}[30s]))",
           "legendFormat": "req/s",
           "refId": "A"
         }
@@ -604,39 +604,9 @@
       },
       "targets": [
         {
-          "expr": "jvm_memory_used_bytes{application=\"$application\",area=\"heap\",id=\"PS Eden Space\"}",
-          "legendFormat": "Eden Space",
+          "expr": "jvm_memory_used_bytes{application=\"$application\",area=\"heap\"}",
+          "legendFormat": "{{id}}",
           "refId": "A"
-        },
-        {
-          "expr": "jvm_memory_used_bytes{application=\"$application\",area=\"heap\",id=\"PS Survivor Space\"}",
-          "legendFormat": "Survivor Space",
-          "refId": "B"
-        },
-        {
-          "expr": "jvm_memory_used_bytes{application=\"$application\",area=\"heap\",id=\"PS Old Gen\"}",
-          "legendFormat": "Old Gen",
-          "refId": "C"
-        },
-        {
-          "expr": "jvm_memory_used_bytes{application=\"$application\",area=\"heap\",id=\"G1 Eden Space\"}",
-          "legendFormat": "G1 Eden",
-          "refId": "D"
-        },
-        {
-          "expr": "jvm_memory_used_bytes{application=\"$application\",area=\"heap\",id=\"G1 Survivor Space\"}",
-          "legendFormat": "G1 Survivor",
-          "refId": "E"
-        },
-        {
-          "expr": "jvm_memory_used_bytes{application=\"$application\",area=\"heap\",id=\"G1 Old Gen\"}",
-          "legendFormat": "G1 Old Gen",
-          "refId": "F"
-        },
-        {
-          "expr": "jvm_memory_used_bytes{application=\"$application\",area=\"heap\",id=\"ZHeap\"}",
-          "legendFormat": "ZHeap",
-          "refId": "G"
         }
       ],
       "title": "$application — JVM Heap Memory Used by Pool",
@@ -780,7 +750,7 @@
             "axisLabel": "",
             "axisPlacement": "auto",
             "barAlignment": 0,
-            "drawStyle": "bars",
+            "drawStyle": "line",
             "fillOpacity": 80,
             "gradientMode": "none",
             "hideFrom": {
@@ -848,17 +818,12 @@
       },
       "targets": [
         {
-          "expr": "rate(jvm_gc_pause_seconds_sum{application=\"$application\",action=\"end of minor GC\"}[30s]) * 1000",
-          "legendFormat": "Young GC pause/s",
+          "expr": "sum by (gc) (rate(jvm_gc_pause_seconds_sum{application=\"$application\"}[30s])) / sum by (gc) (rate(jvm_gc_pause_seconds_count{application=\"$application\"}[30s])) * 1000",
+          "legendFormat": "{{gc}} avg pause",
           "refId": "A"
-        },
-        {
-          "expr": "rate(jvm_gc_pause_seconds_sum{application=\"$application\",action=\"end of major GC\"}[30s]) * 1000",
-          "legendFormat": "Full GC pause/s",
-          "refId": "B"
         }
       ],
-      "title": "$application — GC Pause Time (avg per second)",
+      "title": "$application — GC Avg Pause Duration (ms/event)",
       "type": "timeseries"
     },
     {
@@ -947,14 +912,9 @@
       },
       "targets": [
         {
-          "expr": "rate(jvm_gc_pause_seconds_count{application=\"$application\",action=\"end of minor GC\"}[30s])",
-          "legendFormat": "Young GC/s",
+          "expr": "sum by (gc) (rate(jvm_gc_pause_seconds_count{application=\"$application\"}[30s]))",
+          "legendFormat": "{{gc}}",
           "refId": "A"
-        },
-        {
-          "expr": "rate(jvm_gc_pause_seconds_count{application=\"$application\",action=\"end of major GC\"}[30s])",
-          "legendFormat": "Full GC/s",
-          "refId": "B"
         }
       ],
       "title": "$application — GC Count Rate (events/sec)",
@@ -1270,12 +1230,12 @@
       },
       "targets": [
         {
-          "expr": "jvm_memory_used_bytes{application=\"$application\",id=~\"PS Eden Space|G1 Eden Space\"}",
-          "legendFormat": "Eden used",
+          "expr": "jvm_memory_used_bytes{application=\"$application\",area=\"heap\",id=~\".*Eden.*|.*Young.*\"}",
+          "legendFormat": "{{id}} used",
           "refId": "A"
         },
         {
-          "expr": "jvm_memory_max_bytes{application=\"$application\",id=~\"PS Eden Space|G1 Eden Space\"}",
+          "expr": "jvm_memory_max_bytes{application=\"$application\",area=\"heap\",id=~\".*Eden.*|.*Young.*\"}",
           "legendFormat": "Eden max",
           "refId": "B"
         }
@@ -1395,12 +1355,12 @@
       },
       "targets": [
         {
-          "expr": "jvm_memory_used_bytes{application=\"$application\",id=~\"PS Survivor Space|G1 Survivor Space\"}",
-          "legendFormat": "Survivor used",
+          "expr": "jvm_memory_used_bytes{application=\"$application\",area=\"heap\",id=~\".*Survivor.*\"}",
+          "legendFormat": "{{id}} used",
           "refId": "A"
         },
         {
-          "expr": "jvm_memory_max_bytes{application=\"$application\",id=~\"PS Survivor Space|G1 Survivor Space\"}",
+          "expr": "jvm_memory_max_bytes{application=\"$application\",area=\"heap\",id=~\".*Survivor.*\"}",
           "legendFormat": "Survivor max",
           "refId": "B"
         }
@@ -1520,12 +1480,12 @@
       },
       "targets": [
         {
-          "expr": "jvm_memory_used_bytes{application=\"$application\",id=~\"PS Old Gen|G1 Old Gen|ZHeap\"}",
-          "legendFormat": "Old Gen used",
+          "expr": "jvm_memory_used_bytes{application=\"$application\",area=\"heap\",id=~\".*Old.*|.*Tenured.*|.*ZHeap.*\"}",
+          "legendFormat": "{{id}} used",
           "refId": "A"
         },
         {
-          "expr": "jvm_memory_max_bytes{application=\"$application\",id=~\"PS Old Gen|G1 Old Gen|ZHeap\"}",
+          "expr": "jvm_memory_max_bytes{application=\"$application\",area=\"heap\",id=~\".*Old.*|.*Tenured.*|.*ZHeap.*\"}",
           "legendFormat": "Old Gen max",
           "refId": "B"
         }
@@ -2209,6 +2169,776 @@
       ],
       "title": "$application — Pool Utilization (%)",
       "type": "gauge"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 77
+      },
+      "id": 28,
+      "title": "Go Runtime",
+      "type": "row",
+      "panels": []
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 78
+      },
+      "id": 29,
+      "options": {
+        "legend": {
+          "calcs": [
+            "avg",
+            "max",
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "maxHeight": 600,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(bff_requests_total{application=\"$application\"}[30s]))",
+          "legendFormat": "req/s",
+          "refId": "A"
+        }
+      ],
+      "title": "$application — Go Throughput",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 78
+      },
+      "id": 30,
+      "options": {
+        "legend": {
+          "calcs": [
+            "avg",
+            "max",
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "maxHeight": 600,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(bff_requests_total{application=\"$application\",status=\"error\"}[30s]))",
+          "legendFormat": "errors/s",
+          "refId": "A"
+        }
+      ],
+      "title": "$application — Go Error Responses",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 78
+      },
+      "id": 31,
+      "options": {
+        "legend": {
+          "calcs": [
+            "avg",
+            "max",
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "maxHeight": 600,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(process_cpu_seconds_total{application=\"$application\",job=\"bff-golang\"}[30s]) / 2",
+          "legendFormat": "CPU",
+          "refId": "A"
+        }
+      ],
+      "title": "$application — Go CPU Usage (share of 2 CPUs)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 86
+      },
+      "id": 32,
+      "options": {
+        "legend": {
+          "calcs": [
+            "avg",
+            "max",
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "maxHeight": 600,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(go_memstats_alloc_bytes_total{application=\"$application\"}[30s])",
+          "legendFormat": "Allocated/s",
+          "refId": "A"
+        }
+      ],
+      "title": "$application — Go Allocation Rate",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 86
+      },
+      "id": 33,
+      "options": {
+        "legend": {
+          "calcs": [
+            "avg",
+            "max",
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "maxHeight": 600,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "go_memstats_heap_inuse_bytes{application=\"$application\"}",
+          "legendFormat": "Heap in use",
+          "refId": "A"
+        },
+        {
+          "expr": "go_memstats_next_gc_bytes{application=\"$application\"}",
+          "legendFormat": "Next GC target",
+          "refId": "B"
+        }
+      ],
+      "title": "$application — Go Heap",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 86
+      },
+      "id": 34,
+      "options": {
+        "legend": {
+          "calcs": [
+            "avg",
+            "max",
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "maxHeight": 600,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(go_gc_duration_seconds_sum{application=\"$application\"}[30s]) / rate(go_gc_duration_seconds_count{application=\"$application\"}[30s]) * 1000",
+          "legendFormat": "avg pause",
+          "refId": "A"
+        }
+      ],
+      "title": "$application — Go GC Avg Pause Duration (ms/event)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 94
+      },
+      "id": 35,
+      "options": {
+        "legend": {
+          "calcs": [
+            "avg",
+            "max",
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "maxHeight": 600,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(go_gc_duration_seconds_count{application=\"$application\"}[30s])",
+          "legendFormat": "GC/s",
+          "refId": "A"
+        }
+      ],
+      "title": "$application — Go GC Count Rate",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 94
+      },
+      "id": 36,
+      "options": {
+        "legend": {
+          "calcs": [
+            "avg",
+            "max",
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "maxHeight": 600,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "expr": "go_goroutines{application=\"$application\"}",
+          "legendFormat": "goroutines",
+          "refId": "A"
+        }
+      ],
+      "title": "$application — Go Goroutines",
+      "type": "timeseries"
     }
   ],
   "refresh": "5s",

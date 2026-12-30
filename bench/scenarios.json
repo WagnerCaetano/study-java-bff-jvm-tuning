@@ -1,0 +1,28 @@
+{
+  "defaults": {
+    "vus": 200,
+    "ramp": "1m",
+    "sustain": "8m",
+    "cooldown_sec": 30,
+    "pool_size": 200
+  },
+  "java_common": "-Xms1536m -Xmx1536m -Xlog:gc*:file={gclog}:time,uptime,level,tags:filecount=5,filesize=10m",
+  "gc": {
+    "parallel-default": "-XX:+UseParallelGC",
+    "parallel-tuned": "-XX:+UseParallelGC -XX:MaxGCPauseMillis=200 -XX:GCTimeRatio=9 -XX:SurvivorRatio=4 -XX:ParallelGCThreads=2 -XX:NewSize=650m -XX:MaxNewSize=750m -XX:-UseAdaptiveSizePolicy -XX:MaxHeapFreeRatio=100",
+    "zgc": "-XX:+UseZGC"
+  },
+  "scenarios": [
+    { "id": "blocking-parallelgc-default", "service": "bff-blocking", "gc": "parallel-default" },
+    { "id": "blocking-parallelgc-tuned", "service": "bff-blocking", "gc": "parallel-tuned", "compare_to": "blocking-parallelgc-default" },
+    { "id": "blocking-zgc", "service": "bff-blocking", "gc": "zgc", "compare_to": "blocking-parallelgc-default" },
+    { "id": "reactive-parallelgc-default", "service": "bff-reactive", "gc": "parallel-default", "compare_to": "blocking-parallelgc-default" },
+    { "id": "reactive-parallelgc-tuned", "service": "bff-reactive", "gc": "parallel-tuned", "compare_to": "reactive-parallelgc-default" },
+    { "id": "reactive-zgc", "service": "bff-reactive", "gc": "zgc", "compare_to": "reactive-parallelgc-default" },
+    { "id": "golang", "service": "bff-golang", "compare_to": "blocking-parallelgc-default" },
+
+    { "id": "blocking-smallpool", "service": "bff-blocking", "gc": "parallel-default", "pool_size": 0, "compare_to": "blocking-parallelgc-default", "enabled": false },
+    { "id": "reactive-smallpool", "service": "bff-reactive", "gc": "parallel-default", "pool_size": 0, "compare_to": "reactive-parallelgc-default", "enabled": false },
+    { "id": "golang-gogc200", "service": "bff-golang", "env": { "GOGC": "200" }, "compare_to": "golang", "enabled": false }
+  ]
+}
