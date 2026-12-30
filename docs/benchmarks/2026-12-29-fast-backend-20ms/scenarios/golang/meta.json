@@ -1,0 +1,17 @@
+{
+  "id": "golang",
+  "service": "bff-golang",
+  "compare_to": "blocking-parallelgc-default",
+  "java_opts": null,
+  "env": null,
+  "pool_size": 200,
+  "vus": 200,
+  "ramp_sec": 60,
+  "sustain": "8m",
+  "start": 1798588703.5040514,
+  "end": 1798589334.04,
+  "status": "ok",
+  "thresholds_passed": true,
+  "oom_killed": false,
+  "restarts": 0
+}

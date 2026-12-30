@@ -1,0 +1,39 @@
+{
+  "test_run": {
+    "scenario": "golang",
+    "base_url": "http://bff-golang:8080",
+    "test_duration_sec": 630.535948402,
+    "timestamp": "2026-12-30T00:08:54.040Z"
+  },
+  "requests": {
+    "total": 1487335,
+    "rate_per_sec": 2358.842511310307
+  },
+  "status_codes": {
+    "2xx": 1487335,
+    "4xx": 0,
+    "5xx": 0,
+    "timeouts": 0,
+    "other": 0
+  },
+  "latency_ms": {
+    "avg": 22.91831127114408,
+    "min": 0.025227,
+    "med": 21.035536,
+    "max": 1688.432054,
+    "p50": 21.035536,
+    "p90": 22.8575212,
+    "p95": 25.037875800000005,
+    "p99": 41.58674509999994
+  },
+  "iterations": {
+    "total": 1487335,
+    "rate_per_sec": 2358.842511310307
+  },
+  "errors": {
+    "error_rate": 0,
+    "http_failed_rate": 0
+  },
+  "data_received_mb": 68815.28618335724,
+  "data_sent_mb": 148.93548488616943
+}

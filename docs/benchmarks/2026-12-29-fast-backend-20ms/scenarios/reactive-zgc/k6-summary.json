@@ -1,0 +1,39 @@
+{
+  "test_run": {
+    "scenario": "reactive-zgc",
+    "base_url": "http://bff-reactive:8080",
+    "test_duration_sec": 630.014832761,
+    "timestamp": "2026-12-29T23:57:27.259Z"
+  },
+  "requests": {
+    "total": 1491749,
+    "rate_per_sec": 2367.799807922783
+  },
+  "status_codes": {
+    "2xx": 1491749,
+    "4xx": 0,
+    "5xx": 0,
+    "timeouts": 0,
+    "other": 0
+  },
+  "latency_ms": {
+    "avg": 22.617601676092516,
+    "min": 19.459751,
+    "med": 21.025365,
+    "max": 1289.177927,
+    "p50": 21.025365,
+    "p90": 22.1564318,
+    "p95": 22.9079662,
+    "p99": 40.50209244000005
+  },
+  "iterations": {
+    "total": 1491749,
+    "rate_per_sec": 2367.799807922783
+  },
+  "errors": {
+    "error_rate": 0,
+    "http_failed_rate": 0
+  },
+  "data_received_mb": 68941.2656211853,
+  "data_sent_mb": 152.22276973724365
+}
