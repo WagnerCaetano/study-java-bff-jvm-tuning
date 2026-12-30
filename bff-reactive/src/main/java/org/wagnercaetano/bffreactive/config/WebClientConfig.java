@@ -16,7 +16,8 @@ public class WebClientConfig {
     @Bean
     public WebClient webClient(WebClient.Builder builder,
                                @Value("${OUTBOUND_POOL_SIZE:200}") int poolSize,
-                               @Value("${MOCK_BACKEND_URL:http://mock-backend:8081}") String backendUrl) {
+                               @Value("${MOCK_BACKEND_URL:http://mock-backend:8081}") String backendUrl,
+                               @Value("${OUTBOUND_TIMEOUT_MS:0}") int timeoutMs) {
         // OUTBOUND_POOL_SIZE=0 reproduces the small pool: 2 * CPUs connections and only
         // 4 * CPUs queued requests; everything beyond that is rejected with a 5xx.
         int cpus = Runtime.getRuntime().availableProcessors();
@@ -28,7 +29,7 @@ public class WebClientConfig {
                 .build();
 
         HttpClient httpClient = HttpClient.create(provider)
-                .responseTimeout(Duration.ofSeconds(10));
+                .responseTimeout(timeoutMs > 0 ? Duration.ofMillis(timeoutMs) : Duration.ofSeconds(10));
 
         return builder
                 .baseUrl(backendUrl)

@@ -217,6 +217,9 @@ GC (from gc.log)
 - `python -m unittest discover bench/tests` needs neither Docker nor network.
 - Outbound pool size is `OUTBOUND_POOL_SIZE` (default 200; 0 = the small library-style pool). Results taken
   before this change, including Scenario 1 above, are not comparable.
+- The `slow-*` scenarios (disabled by default, run with `--only "slow-*"`) use `/api/aggregate`: three sequential
+  calls to the mock's `/api/part/1..3`, 400-600 ms in total, `OUTBOUND_TIMEOUT_MS=900`. About 0.5% 504s are expected,
+  and reactive logs a `ReadTimeoutException` for each.
 - Frozen result snapshots live in `docs/benchmarks/<date>-<name>/`. Never edit an existing one.
 - JVM flags for Compose come from `SUT_JAVA_OPTS`.
 

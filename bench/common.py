@@ -15,7 +15,12 @@ SERVICES = ("bff-blocking", "bff-reactive", "bff-golang")
 def load_registry(path=SCENARIOS_FILE):
     registry = json.loads(Path(path).read_text(encoding="utf-8"))
     seen = set()
-    for scenario in registry["scenarios"]:
+    for index, scenario in enumerate(registry["scenarios"]):
+        if "profile" in scenario:  # a profile holds settings shared by several scenarios
+            if scenario["profile"] not in registry["profiles"]:
+                raise ValueError(f"{scenario['id']}: unknown profile {scenario['profile']!r}")
+            scenario = registry["profiles"][scenario["profile"]] | scenario
+            registry["scenarios"][index] = scenario
         sid = scenario["id"]
         if not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", sid):
             raise ValueError(f"scenario id {sid!r} must be lowercase letters, digits, '.', '_' or '-'")

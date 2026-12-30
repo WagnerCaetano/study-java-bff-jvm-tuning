@@ -54,6 +54,8 @@ def plan(registry, scenario, run_id, load):
     sid = scenario["id"]
     pool = scenario.get("pool_size", registry["defaults"]["pool_size"])
     opts = common.java_opts(registry, scenario, f"/results/{run_id}/{sid}/gc.log")
+    vus = load.get("vus_override") or scenario.get("vus", load["vus"])
+    path = scenario.get("path", "/api/data")
     env = {"OUTBOUND_POOL_SIZE": str(pool), **scenario.get("env", {})}
     if opts:
         env["SUT_JAVA_OPTS"] = opts
@@ -62,7 +64,8 @@ def plan(registry, scenario, run_id, load):
         "BASE_URL": f"http://{scenario['service']}:8080",
         "SCENARIO_NAME": sid,
         "SUMMARY_PATH": f"/results/{run_id}/{sid}/k6-summary.json",
-        "VUS": str(load["vus"]),
+        "TARGET_PATH": path,
+        "VUS": str(vus),
         "RAMP": load["ramp"],
         "SUSTAIN": load["sustain"],
     }.items():
@@ -71,7 +74,7 @@ def plan(registry, scenario, run_id, load):
     meta = {
         "id": sid, "service": scenario["service"], "compare_to": scenario.get("compare_to"),
         "java_opts": opts, "env": scenario.get("env"), "pool_size": pool,
-        "vus": load["vus"], "ramp_sec": seconds(load["ramp"]), "sustain": load["sustain"],
+        "path": path, "vus": vus, "ramp_sec": seconds(load["ramp"]), "sustain": load["sustain"],
     }
     return {"env": env, "up": ["up", "-d", "--no-deps", "--force-recreate", scenario["service"]],
             "k6": k6, "meta": meta}
@@ -224,7 +227,7 @@ def main(argv=None):
     load = dict(registry["defaults"])
     if args.quick:
         load |= {"ramp": "10s", "sustain": "1m", "cooldown_sec": 5}
-    load |= {k: v for k, v in (("vus", args.vus), ("sustain", args.sustain)) if v}
+    load |= {k: v for k, v in (("vus_override", args.vus), ("sustain", args.sustain)) if v}
 
     docker = Docker(args.dry_run)
     run_id = datetime.now().strftime("%Y%m%d-%H%M%S")

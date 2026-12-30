@@ -33,7 +33,7 @@ export const options = {
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080';
 
 export default function () {
-    const url = `${BASE_URL}/api/data`;
+    const url = `${BASE_URL}${__ENV.TARGET_PATH || '/api/data'}`;
 
     const params = {
         headers: { 'Accept': 'application/json' },

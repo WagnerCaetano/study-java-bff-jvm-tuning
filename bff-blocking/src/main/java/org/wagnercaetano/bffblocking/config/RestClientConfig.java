@@ -3,8 +3,10 @@ package org.wagnercaetano.bffblocking.config;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.binder.MeterBinder;
+import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.core5.util.Timeout;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestClientCustomizer;
 import org.springframework.context.annotation.Bean;
@@ -29,10 +31,16 @@ public class RestClientConfig {
 
     @Bean
     public RestClient restClient(RestClient.Builder builder, PoolingHttpClientConnectionManager connectionManager,
-                                 @Value("${MOCK_BACKEND_URL:http://mock-backend:8081}") String backendUrl) {
-        var httpClient = org.apache.hc.client5.http.impl.classic.HttpClients.custom()
-                .setConnectionManager(connectionManager)
-                .build();
+                                 @Value("${MOCK_BACKEND_URL:http://mock-backend:8081}") String backendUrl,
+                                 @Value("${OUTBOUND_TIMEOUT_MS:0}") int timeoutMs) {
+        var clientBuilder = org.apache.hc.client5.http.impl.classic.HttpClients.custom()
+                .setConnectionManager(connectionManager);
+        if (timeoutMs > 0) { // 0 = no response timeout
+            clientBuilder.setDefaultRequestConfig(RequestConfig.custom()
+                    .setResponseTimeout(Timeout.ofMilliseconds(timeoutMs))
+                    .build());
+        }
+        var httpClient = clientBuilder.build();
 
         HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory(httpClient);
 

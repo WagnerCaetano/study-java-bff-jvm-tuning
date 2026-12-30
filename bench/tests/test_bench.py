@@ -81,6 +81,16 @@ class RegistryTest(unittest.TestCase):
         self.assertFalse([q for q in queries if "$" in q["expr"]])
         self.assertTrue([q for q in queries if "go_memstats_alloc_bytes_total" in q["expr"]])
 
+    def test_slow_profile_is_separate_from_the_baseline(self):
+        registry = common.load_registry()
+        by_id = {s["id"]: run.plan(registry, s, "run", registry["defaults"]) for s in registry["scenarios"]}
+        fast, slow = by_id["blocking-parallelgc-tuned"], by_id["slow-blocking-parallelgc-tuned"]
+        self.assertEqual((200, "/api/data", 200), tuple(fast["meta"][k] for k in ("vus", "path", "pool_size")))
+        self.assertNotIn("OUTBOUND_TIMEOUT_MS", fast["env"])
+        self.assertEqual((600, "/api/aggregate", 1000), tuple(slow["meta"][k] for k in ("vus", "path", "pool_size")))
+        self.assertEqual("900", slow["env"]["OUTBOUND_TIMEOUT_MS"])
+        self.assertIn("TARGET_PATH=/api/aggregate", slow["k6"])
+
     def test_clock_skew(self):
         self.assertAlmostEqual(38.5, run.clock_skew("1970-01-01T00:01:38.500000123Z", 60.0), places=3)
 

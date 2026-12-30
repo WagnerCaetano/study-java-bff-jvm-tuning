@@ -3,7 +3,7 @@ server:
   undertow:
     threads:
       io: 4
-      worker: 200
+      worker: ${HTTP_WORKERS:200}
 
 management:
   endpoints:

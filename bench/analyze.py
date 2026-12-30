@@ -137,6 +137,10 @@ def analyze_scenario(folder):
     alloc = find("jvm_gc_memory_allocated_bytes_total", "go_memstats_alloc_bytes_total", reduce=max)
     promoted = find("jvm_gc_memory_promoted_bytes_total", reduce=max)
     heap = exact("Total Heap Used vs Max", "Heap used", "max") or exact("Go Heap", "Heap in use", "max")
+    def latency(legend):
+        return next((s["avg"] for s in series
+                     if "Request Latency" in s["panel"] and s["legend"] == legend), None)
+
     headline = {}
     if k6:
         total = k6["requests"]["total"]
@@ -152,6 +156,8 @@ def analyze_scenario(folder):
             "requests": total,
         }
     headline |= {
+        "service_p95_ms": latency("p95"),
+        "service_p99_ms": latency("p99"),
         "cpu_pct": None if cpu is None else 100 * cpu,
         "alloc_mb_s": None if alloc is None else alloc / 1048576,
         "promoted_mb_s": None if promoted is None else promoted / 1048576,
@@ -222,11 +228,12 @@ def findings(result):
 
 COLUMNS = [
     ("req_per_sec", "req/s", 0), ("p50_ms", "p50 ms", 1), ("p95_ms", "p95 ms", 1), ("p99_ms", "p99 ms", 1),
-    ("error_pct", "errors %", 2), ("cpu_pct", "CPU %", 0), ("alloc_mb_s", "alloc MB/s", 0),
+    ("service_p95_ms", "service p95", 1), ("service_p99_ms", "service p99", 1), ("error_pct", "errors %", 2), ("cpu_pct", "CPU %", 0), ("alloc_mb_s", "alloc MB/s", 0),
     ("promoted_mb_s", "promoted MB/s", 2), ("heap_max_mb", "heap max MB", 0), ("gc_pause_avg_ms", "GC avg ms", 2),
     ("gc_pause_max_ms", "GC max ms", 1), ("gc_pause_time_pct", "GC time %", 2), ("full_gcs", "full GCs", 0),
 ]
 COMPARED = [("req_per_sec", "req/s"), ("p50_ms", "p50"), ("p95_ms", "p95"), ("p99_ms", "p99"),
+            ("service_p95_ms", "service p95"), ("service_p99_ms", "service p99"), ("promoted_mb_s", "promotion"),
             ("cpu_pct", "CPU"), ("gc_pause_time_pct", "GC time")]
 
 
@@ -248,6 +255,8 @@ def markdown(run_name, results):
         "",
         "Client-side numbers (req/s, latency, errors) come from k6 and cover the whole test.",
         "Server-side numbers come from the Grafana dashboard queries and the GC log, steady state only.",
+        "Service p95/p99 come from the services' own timers; trust them over k6 if the Docker clock was corrected.",
+        "They are estimated from histogram buckets, which differ between Go and Java.",
         "`-` means not measured. k6 is a closed loop (fixed VUs), so throughput and latency move together.",
         "",
         "## Comparison",
@@ -289,7 +298,7 @@ def markdown(run_name, results):
         meta = result["meta"]
         lines += ["", f"### {sid}", ""]
         lines.append(f"- service: `{meta.get('service', '?')}`, pool size: {meta.get('pool_size', '?')}, "
-                     f"VUs: {meta.get('vus', '?')}, sustain: {meta.get('sustain', '?')}")
+                     f"path: `{meta.get('path', '/api/data')}`, VUs: {meta.get('vus', '?')}, sustain: {meta.get('sustain', '?')}")
         if meta.get("java_opts"):
             lines.append(f"- JAVA_OPTS: `{meta['java_opts']}`")
         if meta.get("env"):

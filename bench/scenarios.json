@@ -6,6 +6,14 @@
     "cooldown_sec": 30,
     "pool_size": 200
   },
+  "profiles": {
+    "slow": {
+      "path": "/api/aggregate",
+      "vus": 600,
+      "pool_size": 1000,
+      "env": { "OUTBOUND_TIMEOUT_MS": "900", "HTTP_WORKERS": "700" }
+    }
+  },
   "java_common": "-Xms1536m -Xmx1536m -Xlog:gc*:file={gclog}:time,uptime,level,tags:filecount=5,filesize=10m",
   "gc": {
     "parallel-default": "-XX:+UseParallelGC",
@@ -20,6 +28,14 @@
     { "id": "reactive-parallelgc-tuned", "service": "bff-reactive", "gc": "parallel-tuned", "compare_to": "reactive-parallelgc-default" },
     { "id": "reactive-zgc", "service": "bff-reactive", "gc": "zgc", "compare_to": "reactive-parallelgc-default" },
     { "id": "golang", "service": "bff-golang", "compare_to": "blocking-parallelgc-default" },
+
+    { "id": "slow-blocking-parallelgc-default", "service": "bff-blocking", "gc": "parallel-default", "profile": "slow", "enabled": false },
+    { "id": "slow-blocking-parallelgc-tuned", "service": "bff-blocking", "gc": "parallel-tuned", "profile": "slow", "compare_to": "slow-blocking-parallelgc-default", "enabled": false },
+    { "id": "slow-blocking-zgc", "service": "bff-blocking", "gc": "zgc", "profile": "slow", "compare_to": "slow-blocking-parallelgc-default", "enabled": false },
+    { "id": "slow-reactive-parallelgc-default", "service": "bff-reactive", "gc": "parallel-default", "profile": "slow", "compare_to": "slow-blocking-parallelgc-default", "enabled": false },
+    { "id": "slow-reactive-parallelgc-tuned", "service": "bff-reactive", "gc": "parallel-tuned", "profile": "slow", "compare_to": "slow-reactive-parallelgc-default", "enabled": false },
+    { "id": "slow-reactive-zgc", "service": "bff-reactive", "gc": "zgc", "profile": "slow", "compare_to": "slow-reactive-parallelgc-default", "enabled": false },
+    { "id": "slow-golang", "service": "bff-golang", "profile": "slow", "compare_to": "slow-blocking-parallelgc-default", "enabled": false },
 
     { "id": "blocking-smallpool", "service": "bff-blocking", "gc": "parallel-default", "pool_size": 0, "compare_to": "blocking-parallelgc-default", "enabled": false },
     { "id": "reactive-smallpool", "service": "bff-reactive", "gc": "parallel-default", "pool_size": 0, "compare_to": "reactive-parallelgc-default", "enabled": false },

@@ -2,6 +2,11 @@ const http = require('http');
 
 const PORT = process.env.PORT || 8081;
 const LATENCY_MS = 20;
+const PART_DELAY_MS = {
+    '/api/part/1': () => 50,
+    '/api/part/2': () => 100,
+    '/api/part/3': () => (Math.random() < 0.005 ? 2000 : 250 + Math.random() * 200),
+};
 
 // Pre-generate a ~50KB JSON payload at startup
 function generatePayload() {
@@ -49,6 +54,17 @@ const server = http.createServer((req, res) => {
             });
             res.end(payload);
         }, LATENCY_MS);
+        return;
+    }
+
+    // Parts of a slow page: called in sequence they take 400-600 ms in total.
+    // 0.5% of part 3 calls hang for 2 s, beyond the BFF's 900 ms timeout.
+    const part = req.method === 'GET' && PART_DELAY_MS[req.url];
+    if (part) {
+        setTimeout(() => {
+            res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Length': payloadSize });
+            res.end(payload);
+        }, part());
         return;
     }
 

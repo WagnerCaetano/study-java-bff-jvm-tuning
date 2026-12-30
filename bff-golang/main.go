@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -19,7 +20,8 @@ import (
 const listenAddr = ":8080"
 
 var (
-	mockBackendURL = envOr("MOCK_BACKEND_URL", "http://mock-backend:8081") + "/api/data"
+	backendBaseURL = envOr("MOCK_BACKEND_URL", "http://mock-backend:8081")
+	mockBackendURL = backendBaseURL + "/api/data"
 	httpClient     = newHTTPClient()
 
 	registry = prometheus.NewRegistry()
@@ -29,7 +31,7 @@ var (
 		prometheus.HistogramOpts{
 			Name:    "bff_request_duration_seconds",
 			Help:    "Duration of proxy requests to mock backend",
-			Buckets: []float64{.005, .01, .02, .025, .03, .04, .05, .075, .1, .15, .2, .3, .5, 1, 2.5, 5, 10},
+			Buckets: []float64{.005, .01, .02, .025, .03, .04, .05, .075, .1, .15, .2, .3, .35, .4, .45, .5, .55, .6, .7, .8, 1, 2.5, 5, 10},
 		},
 		[]string{"status"},
 	)
@@ -62,7 +64,13 @@ func newHTTPClient() *http.Client {
 		transport.MaxIdleConnsPerHost = size
 		transport.MaxIdleConns = size
 	}
-	return &http.Client{Timeout: 30 * time.Second, Transport: transport}
+	timeout := 30 * time.Second
+	if ms, err := strconv.Atoi(envOr("OUTBOUND_TIMEOUT_MS", "0")); err != nil {
+		log.Fatalf("Invalid OUTBOUND_TIMEOUT_MS: %v", err)
+	} else if ms > 0 {
+		timeout = time.Duration(ms) * time.Millisecond
+	}
+	return &http.Client{Timeout: timeout, Transport: transport}
 }
 
 func init() {
@@ -113,6 +121,45 @@ func proxyHandler(w http.ResponseWriter, r *http.Request) {
 	requestDuration.WithLabelValues(outcome).Observe(time.Since(start).Seconds())
 }
 
+func fetchPart(number int) ([]byte, error) {
+	resp, err := httpClient.Get(fmt.Sprintf("%s/api/part/%d", backendBaseURL, number))
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("part %d: status %d", number, resp.StatusCode)
+	}
+	return io.ReadAll(resp.Body)
+}
+
+// aggregateHandler builds a slow page from three backend calls in sequence. The first
+// responses stay in memory while the last call is pending.
+func aggregateHandler(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	outcome := "success"
+	defer func() {
+		requestTotal.WithLabelValues(outcome).Inc()
+		requestDuration.WithLabelValues(outcome).Observe(time.Since(start).Seconds())
+	}()
+
+	parts := make([][]byte, 0, 3)
+	for number := 1; number <= 3; number++ {
+		part, err := fetchPart(number)
+		if err != nil {
+			outcome = "error"
+			http.Error(w, `{"error":"backend timeout"}`, http.StatusGatewayTimeout)
+			return
+		}
+		parts = append(parts, part)
+	}
+
+	body := append([]byte(`{"parts":[`), bytes.Join(parts, []byte(","))...)
+	body = append(body, "]}"...)
+	w.Header().Set("Content-Type", "application/json")
+	w.Write(body)
+}
+
 func healthHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]string{"status": "UP"})
@@ -124,6 +171,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/data", proxyHandler)
+	mux.HandleFunc("/api/aggregate", aggregateHandler)
 	mux.HandleFunc("/health", healthHandler)
 	mux.Handle("/metrics", promhttp.HandlerFor(registry, promhttp.HandlerOpts{}))
 

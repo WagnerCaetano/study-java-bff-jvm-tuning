@@ -119,22 +119,22 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.50, sum(rate(http_server_requests_seconds_bucket{application=\"$application\",uri=\"/api/data\"}[30s])) by (le)) * 1000",
+          "expr": "histogram_quantile(0.50, sum(rate(http_server_requests_seconds_bucket{application=\"$application\",uri=~\"/api/.*\"}[30s])) by (le)) * 1000",
           "legendFormat": "p50",
           "refId": "A"
         },
         {
-          "expr": "histogram_quantile(0.90, sum(rate(http_server_requests_seconds_bucket{application=\"$application\",uri=\"/api/data\"}[30s])) by (le)) * 1000",
+          "expr": "histogram_quantile(0.90, sum(rate(http_server_requests_seconds_bucket{application=\"$application\",uri=~\"/api/.*\"}[30s])) by (le)) * 1000",
           "legendFormat": "p90",
           "refId": "B"
         },
         {
-          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"$application\",uri=\"/api/data\"}[30s])) by (le)) * 1000",
+          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"$application\",uri=~\"/api/.*\"}[30s])) by (le)) * 1000",
           "legendFormat": "p95",
           "refId": "C"
         },
         {
-          "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"$application\",uri=\"/api/data\"}[30s])) by (le)) * 1000",
+          "expr": "histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=\"$application\",uri=~\"/api/.*\"}[30s])) by (le)) * 1000",
           "legendFormat": "p99",
           "refId": "D"
         }
@@ -228,7 +228,7 @@
       },
       "targets": [
         {
-          "expr": "sum(rate(http_server_requests_seconds_count{application=\"$application\",uri=\"/api/data\"}[30s]))",
+          "expr": "sum(rate(http_server_requests_seconds_count{application=\"$application\",uri=~\"/api/.*\"}[30s]))",
           "legendFormat": "req/s",
           "refId": "A"
         }

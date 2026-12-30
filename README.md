@@ -119,6 +119,20 @@ python bench/analyze.py
 
 A panel added to the dashboard is picked up by the next run automatically.
 
+### Slow-backend scenarios
+
+The default seven use a 20 ms backend, so almost nothing is in memory when a GC runs. The `slow-*` scenarios
+look more like a production BFF: `/api/aggregate` makes three backend calls in a row (400-600 ms in total) and
+holds the first responses until the last one arrives.
+
+```powershell
+python bench/run.py --only "slow-*"
+```
+
+They share the `slow` profile in `bench/scenarios.json`: 600 users, a 900 ms timeout per backend call and 700
+worker threads for blocking. About 0.5% of requests hit the timeout on purpose and return 504.
+Compare them with each other, not with the fast scenarios: the work per request is different.
+
 ### Saved benchmark snapshots
 
 - [2026-12-29, fast backend (20 ms)](docs/benchmarks/2026-12-29-fast-backend-20ms/README.md): baseline, all scenarios tied.
@@ -590,8 +604,8 @@ docker compose run --rm -e BASE_URL=http://bff-blocking:8080 -e SCENARIO_NAME=bl
 | SUT (active) | 2.0 | 2GB | Java or Go |
 | Prometheus | 1.0 | 1GB | Metrics storage |
 | Grafana | 0.5 | 512MB | Dashboard rendering |
-| k6 (during test) | 1.0 | 512MB | Load generator (one-off) |
-| **Total (peak)** | **5.5** | **~4.5GB** | Leaves 1 core for host OS |
+| k6 (during test) | 1.0 | 1GB | Load generator (one-off) |
+| **Total (peak)** | **5.5** | **~5GB** | Leaves 1 core for host OS |
 
 ---
 
