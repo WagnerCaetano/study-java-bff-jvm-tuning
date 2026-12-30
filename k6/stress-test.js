@@ -1,10 +1,13 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
+import exec from 'k6/execution';
 import { Rate, Trend, Counter } from 'k6/metrics';
 
 // Custom metrics
 const errorRate = new Rate('errors');
-const latencyTrend = new Trend('latency');
+// k6's own request times follow the wall clock, which Docker Desktop keeps correcting.
+// Scenario progress follows a steady clock, so latency is measured with that instead.
+const latencyTrend = new Trend('latency', true);
 
 // HTTP status code counters
 const status2xx = new Counter('status_2xx');
@@ -15,12 +18,20 @@ const statusOther = new Counter('status_other');
 
 // Test configuration: 10 minutes total by default, overridable per run
 const VUS = Number(__ENV.VUS || 200);
+const RAMP = __ENV.RAMP || '1m';
+const SUSTAIN = __ENV.SUSTAIN || '8m';
+
+function toMs(duration) {
+    const unit = { s: 1000, m: 60000, h: 3600000 };
+    return [...duration.matchAll(/(\d+)([smh])/g)].reduce((sum, part) => sum + part[1] * unit[part[2]], 0);
+}
+const TOTAL_MS = 2 * toMs(RAMP) + toMs(SUSTAIN);
 
 export const options = {
     stages: [
-        { duration: __ENV.RAMP || '1m', target: VUS },     // Ramp up
-        { duration: __ENV.SUSTAIN || '8m', target: VUS },  // Sustain
-        { duration: __ENV.RAMP || '1m', target: 0 },       // Ramp down
+        { duration: RAMP, target: VUS },     // Ramp up
+        { duration: SUSTAIN, target: VUS },  // Sustain
+        { duration: RAMP, target: 0 },       // Ramp down
     ],
     thresholds: {
         http_req_duration: ['p(50)<100', 'p(95)<500', 'p(99)<1000'],
@@ -40,7 +51,9 @@ export default function () {
         timeout: '30s',
     };
 
+    const before = exec.scenario.progress;
     const response = http.get(url, params);
+    const after = exec.scenario.progress;
 
     // Track status codes
     if (response.timings.duration >= 30000 || response.error_code === 1050) {
@@ -63,7 +76,7 @@ export default function () {
     });
 
     errorRate.add(!result);
-    latencyTrend.add(response.timings.duration);
+    if (after < 1) latencyTrend.add((after - before) * TOTAL_MS);
 
     sleep(Math.random() * 0.1);
 }
@@ -71,7 +84,8 @@ export default function () {
 // Generate summary: save compact JSON + print readable text to stdout
 export function handleSummary(data) {
     const m = data.metrics;
-    const dur = m.http_req_duration ? m.http_req_duration.values : {};
+    const dur = m.latency ? m.latency.values : {};
+    const wall = m.http_req_duration ? m.http_req_duration.values : {};
     const c2xx = m.status_2xx ? m.status_2xx.values.count : 0;
     const c4xx = m.status_4xx ? m.status_4xx.values.count : 0;
     const c5xx = m.status_5xx ? m.status_5xx.values.count : 0;
@@ -148,6 +162,7 @@ export function handleSummary(data) {
             p95: dur['p(95)'] || 0,
             p99: dur['p(99)'] || 0,
         },
+        latency_wall_clock_ms: { min: wall.min || 0, p95: wall['p(95)'] || 0, p99: wall['p(99)'] || 0, max: wall.max || 0 },
         iterations: {
             total: m.iterations ? m.iterations.values.count : 0,
             rate_per_sec: m.iterations ? m.iterations.values.rate : 0,

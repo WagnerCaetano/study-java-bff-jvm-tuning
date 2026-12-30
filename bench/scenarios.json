@@ -20,14 +20,14 @@
     "capacity-fast": {
       "path": "/api/data",
       "vus": 2000,
-      "capacity": { "rates": [2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000], "slo_p95_ms": 100 },
+      "capacity": { "rates": [2500, 3000, 3500, 3750, 4000, 4250, 4500, 4750, 5000], "slo_p95_ms": 100 },
       "env": { "MOCK_WORKERS": "2", "MOCK_CPUS": "2.0", "K6_CPUS": "4.0", "K6_MEMORY": "3G" }
     },
     "capacity-slow": {
       "path": "/api/aggregate",
       "vus": 2000,
       "pool_size": 2000,
-      "capacity": { "rates": [600, 800, 1000, 1200, 1400, 1600, 1800, 2000], "slo_p95_ms": 900 },
+      "capacity": { "rates": [600, 800, 1000, 1200, 1300, 1400, 1500, 1600, 1800], "slo_p95_ms": 900 },
       "env": {
         "OUTBOUND_TIMEOUT_MS": "900", "HTTP_WORKERS": "1200",
         "MOCK_WORKERS": "2", "MOCK_CPUS": "2.0", "K6_CPUS": "4.0", "K6_MEMORY": "3G"

@@ -1,5 +1,6 @@
 import http from 'k6/http';
 import exec from 'k6/execution';
+import { Trend } from 'k6/metrics';
 
 // Raises the request rate in steps, whether or not the service keeps up (open model).
 // bench/analyze.py decides which was the last rate the service sustained.
@@ -10,12 +11,16 @@ const SETTLE = Number(__ENV.SETTLE_SEC || 10); // start of each step, not measur
 const TOTAL = WARMUP + STEP * RATES.length;
 const URL = `${__ENV.BASE_URL || 'http://localhost:8080'}${__ENV.TARGET_PATH || '/api/data'}`;
 
+// k6's own request times follow the wall clock, which Docker Desktop keeps correcting.
+// Scenario progress follows a steady clock, so latency is measured with that instead.
+const latencyTrend = new Trend('steady_latency', true);
+
 // k6 only reports per-step numbers for tags that have a threshold; these always pass.
 const thresholds = {};
 for (const rate of RATES) {
     thresholds[`http_reqs{step:${rate}}`] = ['count>=0'];
     thresholds[`http_req_failed{step:${rate}}`] = ['rate>=0'];
-    thresholds[`http_req_duration{step:${rate}}`] = ['p(95)>=0'];
+    thresholds[`steady_latency{step:${rate}}`] = ['p(95)>=0'];
 }
 
 const stages = [{ duration: `${WARMUP}s`, target: RATES[0] }];
@@ -48,7 +53,11 @@ function currentStep() {
 }
 
 export default function () {
-    http.get(URL, { headers: { Accept: 'application/json' }, timeout: '10s', tags: { step: currentStep() } });
+    const tags = { step: currentStep() };
+    const before = exec.scenario.progress;
+    http.get(URL, { headers: { Accept: 'application/json' }, timeout: '10s', tags });
+    const after = exec.scenario.progress;
+    if (after < 1) latencyTrend.add((after - before) * TOTAL * 1000, tags);
 }
 
 export function handleSummary(data) {
@@ -69,12 +78,13 @@ export function handleSummary(data) {
         requests: { total, rate_per_sec: values('http_reqs').rate || 0 },
         status_codes: { '2xx': Math.round(total * (1 - failedRate)) },
         errors: { error_rate: failedRate, http_failed_rate: failedRate },
-        latency_ms: latency(values('http_req_duration')),
+        latency_ms: latency(values('steady_latency')),
+        latency_wall_clock_ms: latency(values('http_req_duration')),
         steps: RATES.map((rate) => ({
             rate,
             achieved: (values(`http_reqs{step:${rate}}`).count || 0) / (STEP - SETTLE),
             failed_rate: values(`http_req_failed{step:${rate}}`).rate || 0,
-            latency_ms: latency(values(`http_req_duration{step:${rate}}`)),
+            latency_ms: latency(values(`steady_latency{step:${rate}}`)),
         })),
     };
     const lines = summary.steps.map((s) => `  offered ${s.rate}/s  achieved ${s.achieved.toFixed(0)}/s  ` +

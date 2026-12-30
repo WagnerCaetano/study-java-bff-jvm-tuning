@@ -235,6 +235,11 @@ def findings(result):
             notes.append("NOTE: the service never broke; add higher rates to find its limit")
         elif not result["capacity"]["max_rate"]:
             notes.append("WARNING: the first rate already failed; add lower rates")
+        recovered = [s["rate"] for s in result["capacity"]["steps"]
+                     if not s["problems"] and s["rate"] > (result["capacity"]["first_failing_rate"] or float("inf"))]
+        if recovered:
+            notes.append(f"WARNING: {max(recovered):,} req/s passed after a lower rate failed; "
+                         "the limit is uncertain, run this scenario again")
     elif head["error_pct"] > 1:
         notes.append(f"INVALID: {head['error_pct']:.1f}% of requests failed; fast failures distort latency and GC load")
     if -1000 < (head.get("min_ms") or 0) < 0:
@@ -256,7 +261,9 @@ def findings(result):
         return found[0]["avg"] if found else None
 
     pending = avg_of("httpclient_pool_pending", "pending_connections")
-    if pending is not None and pending > 1:
+    if pending is not None and pending > 1 and result["capacity"]:
+        notes.append(f"NOTE: requests queued for an outbound connection ({pending:.0f} on average) by the failing step")
+    elif pending is not None and pending > 1:
         notes.append(f"WARNING: on average {pending:.0f} requests waited for an outbound connection; "
                      "latency is bound by the connection pool, not by GC or the runtime")
     if head.get("cpu_pct") and head["cpu_pct"] > 90:

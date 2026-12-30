@@ -115,7 +115,7 @@ class RegistryTest(unittest.TestCase):
         self.assertIn("-Xms256m -Xmx256m", by_id["heap-reactive-zgc-256m"]["meta"]["java_opts"])
         spec = by_id["capacity-fast-golang"]
         self.assertIn("/k6/capacity-test.js", spec["k6"])
-        self.assertIn("RATES=2000,2500,3000,3500,4000,4500,5000,5500,6000", spec["k6"])
+        self.assertIn("RATES=2500,3000,3500,3750,4000,4250,4500,4750,5000", spec["k6"])
         self.assertEqual((4.0, 2.0), (spec["meta"]["k6_cpus"], spec["meta"]["mock_cpus"]))
 
     def test_docker_stats(self):
@@ -206,6 +206,7 @@ class PipelineTest(unittest.TestCase):
         result = analyze.analyze_scenario(folder)
         self.assertEqual((1000, 2000), (result["capacity"]["max_rate"], result["capacity"]["first_failing_rate"]))
         self.assertEqual(60, result["headline"]["container_mb"])
+        self.assertIn("3,000 req/s passed after a lower rate failed", " ".join(result["findings"]))
         self.assertIn("k6 used 98% of its CPU limit", " ".join(result["findings"]))
         self.assertNotIn("INVALID", " ".join(result["findings"]))
         self.assertIn("| cap | 1,000 | 30.0 | 2,000: only 1,500 req/s done; p95 400 ms over the 100 ms goal |",
