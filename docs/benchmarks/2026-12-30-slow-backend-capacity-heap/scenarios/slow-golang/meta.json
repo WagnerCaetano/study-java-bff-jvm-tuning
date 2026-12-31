@@ -1,0 +1,23 @@
+{
+  "id": "slow-golang",
+  "service": "bff-golang",
+  "compare_to": "slow-blocking-parallelgc-default",
+  "java_opts": null,
+  "env": {
+    "OUTBOUND_TIMEOUT_MS": "900",
+    "HTTP_WORKERS": "700"
+  },
+  "pool_size": 1000,
+  "path": "/api/aggregate",
+  "vus": 600,
+  "k6_cpus": 1.0,
+  "mock_cpus": 1.0,
+  "ramp_sec": 60,
+  "sustain": "8m",
+  "start": 1798671624.0509613,
+  "end": 1798672257.887,
+  "status": "ok",
+  "thresholds_passed": false,
+  "oom_killed": false,
+  "restarts": 0
+}

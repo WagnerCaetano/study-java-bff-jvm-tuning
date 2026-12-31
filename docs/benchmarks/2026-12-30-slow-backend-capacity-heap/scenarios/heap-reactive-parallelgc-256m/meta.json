@@ -1,0 +1,23 @@
+{
+  "id": "heap-reactive-parallelgc-256m",
+  "service": "bff-reactive",
+  "compare_to": "slow-reactive-parallelgc-default",
+  "java_opts": "-XX:+UseParallelGC -Xms256m -Xmx256m -Xlog:gc*:file=/results/20261230-185123/heap-reactive-parallelgc-256m/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+  "env": {
+    "OUTBOUND_TIMEOUT_MS": "900",
+    "HTTP_WORKERS": "700"
+  },
+  "pool_size": 1000,
+  "path": "/api/aggregate",
+  "vus": 600,
+  "k6_cpus": 1.0,
+  "mock_cpus": 1.0,
+  "ramp_sec": 60,
+  "sustain": "8m",
+  "start": 1798679610.0095406,
+  "end": 1798680249.962,
+  "status": "ok",
+  "thresholds_passed": false,
+  "oom_killed": false,
+  "restarts": 0
+}

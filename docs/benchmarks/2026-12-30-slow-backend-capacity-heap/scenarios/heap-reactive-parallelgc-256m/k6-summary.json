@@ -1,0 +1,45 @@
+{
+  "test_run": {
+    "scenario": "heap-reactive-parallelgc-256m",
+    "base_url": "http://bff-reactive:8080",
+    "test_duration_sec": 639.952459271,
+    "timestamp": "2026-12-31T01:24:09.962Z"
+  },
+  "requests": {
+    "total": 534760,
+    "rate_per_sec": 835.6245721895816
+  },
+  "status_codes": {
+    "2xx": 532072,
+    "4xx": 0,
+    "5xx": 2688,
+    "timeouts": 0,
+    "other": 0
+  },
+  "latency_ms": {
+    "avg": 551.735571210751,
+    "min": 400.3964950000216,
+    "med": 548.2424260000007,
+    "max": 1411.2942419999497,
+    "p50": 548.2424260000007,
+    "p90": 645.7382224000252,
+    "p95": 674.3300029999922,
+    "p99": 768.890738180002
+  },
+  "latency_wall_clock_ms": {
+    "min": 400.293154,
+    "p95": 704.44664145,
+    "p99": 2444.1588249400033,
+    "max": 3276.694753
+  },
+  "iterations": {
+    "total": 534760,
+    "rate_per_sec": 835.6245721895816
+  },
+  "errors": {
+    "error_rate": 0.005026553968135238,
+    "http_failed_rate": 0.005026553968135238
+  },
+  "data_received_mb": 73725.89604187012,
+  "data_sent_mb": 57.1185302734375
+}

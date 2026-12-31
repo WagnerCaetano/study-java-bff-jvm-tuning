@@ -160,6 +160,8 @@ The `container MB` column shows the real memory of the whole container. Use it t
 ### Saved benchmark snapshots
 
 - [2026-12-29, fast backend (20 ms)](docs/benchmarks/2026-12-29-fast-backend-20ms/README.md): baseline, all scenarios tied.
+- [2026-12-30, slow backend, capacity and small heaps](docs/benchmarks/2026-12-30-slow-backend-capacity-heap/README.md):
+  tuning removes Full GCs, Go carries the most slow traffic, ZGC needs spare heap.
 
 ### Adding a scenario
 

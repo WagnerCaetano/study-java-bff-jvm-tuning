@@ -1,0 +1,2814 @@
+{
+  "slow-blocking-parallelgc-default": {
+    "meta": {
+      "id": "slow-blocking-parallelgc-default",
+      "service": "bff-blocking",
+      "compare_to": null,
+      "java_opts": "-XX:+UseParallelGC -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/20261230-185123/slow-blocking-parallelgc-default/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+      "env": {
+        "OUTBOUND_TIMEOUT_MS": "900",
+        "HTTP_WORKERS": "700"
+      },
+      "pool_size": 1000,
+      "path": "/api/aggregate",
+      "vus": 600,
+      "k6_cpus": 1.0,
+      "mock_cpus": 1.0,
+      "ramp_sec": 60,
+      "sustain": "8m",
+      "start": 1798667525.3131402,
+      "end": 1798668151.5,
+      "status": "ok",
+      "thresholds_passed": false,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 915.1277944103317,
+      "p50_ms": 509.7269335000112,
+      "p95_ms": 600.7459380500075,
+      "p99_ms": 647.6073033399983,
+      "max_ms": 1236.7841860000394,
+      "min_ms": 399.8923819999778,
+      "error_pct": 0.4985681652796222,
+      "requests": 573041,
+      "service_p95_ms": 614.3001465877638,
+      "service_p99_ms": 625.0642624197918,
+      "cpu_pct": 52.341859119885584,
+      "alloc_mb_s": 924.3553931783739,
+      "promoted_mb_s": 6.827372573647509,
+      "container_mb": 1833.984,
+      "heap_max_mb": 1385.6332244873047,
+      "gc_pauses_per_sec": 2.250157185720438,
+      "gc_pause_avg_ms": 14.335,
+      "gc_pause_max_ms": 93.135,
+      "gc_pause_time_pct": 3.2257099690347313,
+      "full_gcs": 3
+    },
+    "gc_log": {
+      "pauses": 1139,
+      "pause_total_ms": 16328.12,
+      "pause_avg_ms": 14.335,
+      "pause_p99_ms": 24.123,
+      "pause_max_ms": 93.135,
+      "full_gcs": 3,
+      "full_gc_max_ms": 93.135,
+      "heap_after_last_full_gc_mb": 132,
+      "zgc_major_cycles": 0,
+      "zgc_minor_cycles": 0,
+      "allocation_stalls": 0,
+      "allocation_stall_max_ms": 0
+    },
+    "capacity": null,
+    "helper_cpu": {
+      "mock-backend": 51.3,
+      "k6": 91.02
+    },
+    "findings": [
+      "WARNING: k6 used 91% of its CPU limit; it may be the bottleneck instead of the service",
+      "NOTE: 3 Full GC(s) in steady state, worst 93.135 ms"
+    ]
+  },
+  "slow-blocking-parallelgc-tuned": {
+    "meta": {
+      "id": "slow-blocking-parallelgc-tuned",
+      "service": "bff-blocking",
+      "compare_to": "slow-blocking-parallelgc-default",
+      "java_opts": "-XX:+UseParallelGC -XX:MaxGCPauseMillis=200 -XX:GCTimeRatio=9 -XX:SurvivorRatio=4 -XX:ParallelGCThreads=2 -XX:NewSize=650m -XX:MaxNewSize=750m -XX:-UseAdaptiveSizePolicy -XX:MaxHeapFreeRatio=100 -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/20261230-185123/slow-blocking-parallelgc-tuned/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+      "env": {
+        "OUTBOUND_TIMEOUT_MS": "900",
+        "HTTP_WORKERS": "700"
+      },
+      "pool_size": 1000,
+      "path": "/api/aggregate",
+      "vus": 600,
+      "k6_cpus": 1.0,
+      "mock_cpus": 1.0,
+      "ramp_sec": 60,
+      "sustain": "8m",
+      "start": 1798668203.1165323,
+      "end": 1798668831.165,
+      "status": "ok",
+      "thresholds_passed": false,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 914.1173486592137,
+      "p50_ms": 508.9571589999897,
+      "p95_ms": 599.6221115000055,
+      "p99_ms": 640.5802750999625,
+      "max_ms": 1203.9059379999717,
+      "min_ms": 399.8797379999974,
+      "error_pct": 0.5155806378568567,
+      "requests": 574110,
+      "service_p95_ms": 614.2611794744676,
+      "service_p99_ms": 625.0507100986824,
+      "cpu_pct": 51.3686274509804,
+      "alloc_mb_s": 920.7437301923283,
+      "promoted_mb_s": 0.17111927415404193,
+      "container_mb": 924.8,
+      "heap_max_mb": 577.0973968505859,
+      "gc_pauses_per_sec": 2.1434962791384704,
+      "gc_pause_avg_ms": 12.103,
+      "gc_pause_max_ms": 22.72,
+      "gc_pause_time_pct": 2.594315471775125,
+      "full_gcs": 0
+    },
+    "gc_log": {
+      "pauses": 1089,
+      "pause_total_ms": 13180.38,
+      "pause_avg_ms": 12.103,
+      "pause_p99_ms": 18.629,
+      "pause_max_ms": 22.72,
+      "full_gcs": 0,
+      "full_gc_max_ms": 0,
+      "heap_after_last_full_gc_mb": null,
+      "zgc_major_cycles": 0,
+      "zgc_minor_cycles": 0,
+      "allocation_stalls": 0,
+      "allocation_stall_max_ms": 0
+    },
+    "capacity": null,
+    "helper_cpu": {
+      "mock-backend": 50.0,
+      "k6": 88.89
+    },
+    "findings": [
+      "WARNING: k6 used 89% of its CPU limit; it may be the bottleneck instead of the service"
+    ]
+  },
+  "slow-blocking-zgc": {
+    "meta": {
+      "id": "slow-blocking-zgc",
+      "service": "bff-blocking",
+      "compare_to": "slow-blocking-parallelgc-default",
+      "java_opts": "-XX:+UseZGC -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/20261230-185123/slow-blocking-zgc/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+      "env": {
+        "OUTBOUND_TIMEOUT_MS": "900",
+        "HTTP_WORKERS": "700"
+      },
+      "pool_size": 1000,
+      "path": "/api/aggregate",
+      "vus": 600,
+      "k6_cpus": 1.0,
+      "mock_cpus": 1.0,
+      "ramp_sec": 60,
+      "sustain": "8m",
+      "start": 1798668885.4059548,
+      "end": 1798669515.088,
+      "status": "ok",
+      "thresholds_passed": false,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 911.4361832671794,
+      "p50_ms": 508.9277575000217,
+      "p95_ms": 599.6722542999944,
+      "p99_ms": 644.3204179800001,
+      "max_ms": 1205.0706529999843,
+      "min_ms": 399.9212720000034,
+      "error_pct": 0.5075664514780063,
+      "requests": 573915,
+      "service_p95_ms": 614.1607415591235,
+      "service_p99_ms": 625.0384323222696,
+      "cpu_pct": 58.46176470588236,
+      "alloc_mb_s": 1068.3206279550734,
+      "promoted_mb_s": 0.9767856412882479,
+      "container_mb": 1890.304,
+      "heap_max_mb": 1462.0,
+      "gc_pauses_per_sec": 2.8194047906395934,
+      "gc_pause_avg_ms": 0.029,
+      "gc_pause_max_ms": 0.212,
+      "gc_pause_time_pct": 0.008128597110382626,
+      "full_gcs": 0
+    },
+    "gc_log": {
+      "pauses": 1437,
+      "pause_total_ms": 41.43,
+      "pause_avg_ms": 0.029,
+      "pause_p99_ms": 0.063,
+      "pause_max_ms": 0.212,
+      "full_gcs": 0,
+      "full_gc_max_ms": 0,
+      "heap_after_last_full_gc_mb": null,
+      "zgc_major_cycles": 39,
+      "zgc_minor_cycles": 414,
+      "allocation_stalls": 0,
+      "allocation_stall_max_ms": 0
+    },
+    "capacity": null,
+    "helper_cpu": {
+      "mock-backend": 52.78,
+      "k6": 93.06
+    },
+    "findings": [
+      "WARNING: k6 used 93% of its CPU limit; it may be the bottleneck instead of the service"
+    ]
+  },
+  "slow-reactive-parallelgc-default": {
+    "meta": {
+      "id": "slow-reactive-parallelgc-default",
+      "service": "bff-reactive",
+      "compare_to": "slow-blocking-parallelgc-default",
+      "java_opts": "-XX:+UseParallelGC -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/20261230-185123/slow-reactive-parallelgc-default/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+      "env": {
+        "OUTBOUND_TIMEOUT_MS": "900",
+        "HTTP_WORKERS": "700"
+      },
+      "pool_size": 1000,
+      "path": "/api/aggregate",
+      "vus": 600,
+      "k6_cpus": 1.0,
+      "mock_cpus": 1.0,
+      "ramp_sec": 60,
+      "sustain": "8m",
+      "start": 1798669568.4162982,
+      "end": 1798670199.224,
+      "status": "ok",
+      "thresholds_passed": false,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 910.2060711682983,
+      "p50_ms": 509.14914299999975,
+      "p95_ms": 599.7669161499714,
+      "p99_ms": 640.5671729399891,
+      "max_ms": 1214.1402289999714,
+      "min_ms": 399.89083599999975,
+      "error_pct": 0.4972438236395461,
+      "requests": 574165,
+      "service_p95_ms": 614.3305568764052,
+      "service_p99_ms": 625.0848474642,
+      "cpu_pct": 59.18921568627451,
+      "alloc_mb_s": 508.2654356533509,
+      "promoted_mb_s": 1.1606966281672757,
+      "container_mb": 1312.768,
+      "heap_max_mb": 1049.6219177246094,
+      "gc_pauses_per_sec": 1.3468865045308762,
+      "gc_pause_avg_ms": 18.605,
+      "gc_pause_max_ms": 66.075,
+      "gc_pause_time_pct": 2.5058373149506195,
+      "full_gcs": 0
+    },
+    "gc_log": {
+      "pauses": 688,
+      "pause_total_ms": 12800.01,
+      "pause_avg_ms": 18.605,
+      "pause_p99_ms": 33.713,
+      "pause_max_ms": 66.075,
+      "full_gcs": 0,
+      "full_gc_max_ms": 0,
+      "heap_after_last_full_gc_mb": null,
+      "zgc_major_cycles": 0,
+      "zgc_minor_cycles": 0,
+      "allocation_stalls": 0,
+      "allocation_stall_max_ms": 0
+    },
+    "capacity": null,
+    "helper_cpu": {
+      "mock-backend": 48.16,
+      "k6": 88.46
+    },
+    "findings": [
+      "WARNING: k6 used 88% of its CPU limit; it may be the bottleneck instead of the service",
+      "NOTE: old generation keeps growing during the run; a longer test may hit Full GCs"
+    ]
+  },
+  "slow-reactive-parallelgc-tuned": {
+    "meta": {
+      "id": "slow-reactive-parallelgc-tuned",
+      "service": "bff-reactive",
+      "compare_to": "slow-reactive-parallelgc-default",
+      "java_opts": "-XX:+UseParallelGC -XX:MaxGCPauseMillis=200 -XX:GCTimeRatio=9 -XX:SurvivorRatio=4 -XX:ParallelGCThreads=2 -XX:NewSize=650m -XX:MaxNewSize=750m -XX:-UseAdaptiveSizePolicy -XX:MaxHeapFreeRatio=100 -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/20261230-185123/slow-reactive-parallelgc-tuned/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+      "env": {
+        "OUTBOUND_TIMEOUT_MS": "900",
+        "HTTP_WORKERS": "700"
+      },
+      "pool_size": 1000,
+      "path": "/api/aggregate",
+      "vus": 600,
+      "k6_cpus": 1.0,
+      "mock_cpus": 1.0,
+      "ramp_sec": 60,
+      "sustain": "8m",
+      "start": 1798670253.2562075,
+      "end": 1798670885.81,
+      "status": "ok",
+      "thresholds_passed": false,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 907.6097667304149,
+      "p50_ms": 508.9651709999865,
+      "p95_ms": 599.7413236000205,
+      "p99_ms": 641.0288337999949,
+      "max_ms": 1172.484000999996,
+      "min_ms": 400.0801369999918,
+      "error_pct": 0.5005991862215039,
+      "requests": 574112,
+      "service_p95_ms": 614.2900324446264,
+      "service_p99_ms": 625.0789403920286,
+      "cpu_pct": 58.47058823529411,
+      "alloc_mb_s": 508.6673507808667,
+      "promoted_mb_s": 0.6228357086942305,
+      "container_mb": 1086.464,
+      "heap_max_mb": 813.709114074707,
+      "gc_pauses_per_sec": 1.1784128980520834,
+      "gc_pause_avg_ms": 19.72,
+      "gc_pause_max_ms": 83.065,
+      "gc_pause_time_pct": 2.323789263649339,
+      "full_gcs": 0
+    },
+    "gc_log": {
+      "pauses": 604,
+      "pause_total_ms": 11910.67,
+      "pause_avg_ms": 19.72,
+      "pause_p99_ms": 28.868,
+      "pause_max_ms": 83.065,
+      "full_gcs": 0,
+      "full_gc_max_ms": 0,
+      "heap_after_last_full_gc_mb": null,
+      "zgc_major_cycles": 0,
+      "zgc_minor_cycles": 0,
+      "allocation_stalls": 0,
+      "allocation_stall_max_ms": 0
+    },
+    "capacity": null,
+    "helper_cpu": {
+      "mock-backend": 47.18,
+      "k6": 88.45
+    },
+    "findings": [
+      "WARNING: k6 used 88% of its CPU limit; it may be the bottleneck instead of the service",
+      "NOTE: old generation keeps growing during the run; a longer test may hit Full GCs"
+    ]
+  },
+  "slow-reactive-zgc": {
+    "meta": {
+      "id": "slow-reactive-zgc",
+      "service": "bff-reactive",
+      "compare_to": "slow-reactive-parallelgc-default",
+      "java_opts": "-XX:+UseZGC -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/20261230-185123/slow-reactive-zgc/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+      "env": {
+        "OUTBOUND_TIMEOUT_MS": "900",
+        "HTTP_WORKERS": "700"
+      },
+      "pool_size": 1000,
+      "path": "/api/aggregate",
+      "vus": 600,
+      "k6_cpus": 1.0,
+      "mock_cpus": 1.0,
+      "ramp_sec": 60,
+      "sustain": "8m",
+      "start": 1798670939.175472,
+      "end": 1798671571.795,
+      "status": "ok",
+      "thresholds_passed": false,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 908.3595661366456,
+      "p50_ms": 508.32531849996917,
+      "p95_ms": 599.1261622000061,
+      "p99_ms": 639.71950679,
+      "max_ms": 1206.7933480000015,
+      "min_ms": 399.9406709999764,
+      "error_pct": 0.5119673677359626,
+      "requests": 574646,
+      "service_p95_ms": 614.1898527919645,
+      "service_p99_ms": 625.085960982155,
+      "cpu_pct": 64.8214379869595,
+      "alloc_mb_s": 606.4224182879254,
+      "promoted_mb_s": 1.2826940585596405,
+      "container_mb": 1774.592,
+      "heap_max_mb": 1380.0,
+      "gc_pauses_per_sec": 1.6971651534631582,
+      "gc_pause_avg_ms": 0.029,
+      "gc_pause_max_ms": 0.234,
+      "gc_pause_time_pct": 0.004910074357777895,
+      "full_gcs": 0
+    },
+    "gc_log": {
+      "pauses": 870,
+      "pause_total_ms": 25.17,
+      "pause_avg_ms": 0.029,
+      "pause_p99_ms": 0.069,
+      "pause_max_ms": 0.234,
+      "full_gcs": 0,
+      "full_gc_max_ms": 0,
+      "heap_after_last_full_gc_mb": null,
+      "zgc_major_cycles": 33,
+      "zgc_minor_cycles": 235,
+      "allocation_stalls": 0,
+      "allocation_stall_max_ms": 0
+    },
+    "capacity": null,
+    "helper_cpu": {
+      "mock-backend": 52.58,
+      "k6": 93.93
+    },
+    "findings": [
+      "WARNING: k6 used 94% of its CPU limit; it may be the bottleneck instead of the service"
+    ]
+  },
+  "slow-golang": {
+    "meta": {
+      "id": "slow-golang",
+      "service": "bff-golang",
+      "compare_to": "slow-blocking-parallelgc-default",
+      "java_opts": null,
+      "env": {
+        "OUTBOUND_TIMEOUT_MS": "900",
+        "HTTP_WORKERS": "700"
+      },
+      "pool_size": 1000,
+      "path": "/api/aggregate",
+      "vus": 600,
+      "k6_cpus": 1.0,
+      "mock_cpus": 1.0,
+      "ramp_sec": 60,
+      "sustain": "8m",
+      "start": 1798671624.0509613,
+      "end": 1798672257.887,
+      "status": "ok",
+      "thresholds_passed": false,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 904.8980569211984,
+      "p50_ms": 509.1996565000034,
+      "p95_ms": 600.1606105500334,
+      "p99_ms": 646.6662130500024,
+      "max_ms": 1220.8754030000214,
+      "min_ms": 399.7960710000005,
+      "error_pct": 0.5010835889022365,
+      "requests": 573557,
+      "service_p95_ms": 594.297878762748,
+      "service_p99_ms": 669.1667648388753,
+      "cpu_pct": 52.29090953079955,
+      "alloc_mb_s": 885.765619326204,
+      "promoted_mb_s": null,
+      "container_mb": 171.7,
+      "heap_max_mb": 143.828125,
+      "gc_pause_avg_ms": 0.06443283291459831
+    },
+    "gc_log": null,
+    "capacity": null,
+    "helper_cpu": {
+      "mock-backend": 46.24,
+      "k6": 90.05
+    },
+    "findings": [
+      "WARNING: k6 used 90% of its CPU limit; it may be the bottleneck instead of the service"
+    ]
+  },
+  "capacity-fast-blocking-parallelgc-default": {
+    "meta": {
+      "id": "capacity-fast-blocking-parallelgc-default",
+      "service": "bff-blocking",
+      "compare_to": null,
+      "java_opts": "-XX:+UseParallelGC -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/20261230-185123/capacity-fast-blocking-parallelgc-default/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+      "env": {
+        "MOCK_WORKERS": "2",
+        "MOCK_CPUS": "2.0",
+        "K6_CPUS": "4.0",
+        "K6_MEMORY": "3G"
+      },
+      "pool_size": 200,
+      "path": "/api/data",
+      "vus": 2000,
+      "k6_cpus": 4.0,
+      "mock_cpus": 2.0,
+      "capacity": {
+        "rates": [
+          2500,
+          3000,
+          3500,
+          3750,
+          4000,
+          4250,
+          4500,
+          4750,
+          5000
+        ],
+        "slo_p95_ms": 100
+      },
+      "ramp_sec": 0,
+      "warmup_sec": 30,
+      "step_sec": 45,
+      "settle_sec": 10,
+      "start": 1798672327.179715,
+      "end": 1798672787.614,
+      "status": "ok",
+      "thresholds_passed": true,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 3525.6431864876804,
+      "p50_ms": 20.94674199998009,
+      "p95_ms": 61.80661279998278,
+      "p99_ms": 100.5171692799977,
+      "max_ms": 264.99302699999504,
+      "min_ms": 19.487948000001115,
+      "error_pct": 0.0,
+      "requests": 1623327,
+      "service_p95_ms": 28.935152681368486,
+      "service_p99_ms": 42.84026667052864,
+      "cpu_pct": 74.3155311507319,
+      "alloc_mb_s": 947.8410188000445,
+      "promoted_mb_s": 0.1544318717070698,
+      "container_mb": 780.2,
+      "heap_max_mb": 585.5669097900391,
+      "gc_pauses_per_sec": 1.9382716049382716,
+      "gc_pause_avg_ms": 3.306,
+      "gc_pause_max_ms": 67.337,
+      "gc_pause_time_pct": 0.6407382716049382,
+      "full_gcs": 0
+    },
+    "gc_log": {
+      "pauses": 785,
+      "pause_total_ms": 2594.99,
+      "pause_avg_ms": 3.306,
+      "pause_p99_ms": 16.973,
+      "pause_max_ms": 67.337,
+      "full_gcs": 0,
+      "full_gc_max_ms": 0,
+      "heap_after_last_full_gc_mb": null,
+      "zgc_major_cycles": 0,
+      "zgc_minor_cycles": 0,
+      "allocation_stalls": 0,
+      "allocation_stall_max_ms": 0
+    },
+    "capacity": {
+      "max_rate": 4750,
+      "first_failing_rate": 5000,
+      "steps": [
+        {
+          "rate": 2500,
+          "achieved": 2499.9714285714285,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 20.664764789014555,
+            "min": 19.49985100001092,
+            "max": 26.33097400000145,
+            "p50": 20.654500000000937,
+            "p90": 21.311266399999457,
+            "p95": 21.48178709999936,
+            "p99": 21.890582660003115
+          },
+          "problems": []
+        },
+        {
+          "rate": 3000,
+          "achieved": 2999.9142857142856,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 20.74953305727785,
+            "min": 19.519454000000852,
+            "max": 69.26703000000381,
+            "p50": 20.686432000017184,
+            "p90": 21.37524479998859,
+            "p95": 21.557732800001034,
+            "p99": 22.27205804000349
+          },
+          "problems": []
+        },
+        {
+          "rate": 3500,
+          "achieved": 3500,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 20.75585948388572,
+            "min": 19.49371600001332,
+            "max": 29.602748999995043,
+            "p50": 20.720303999994528,
+            "p90": 21.440267899985933,
+            "p95": 21.6441641000114,
+            "p99": 22.369435639992457
+          },
+          "problems": []
+        },
+        {
+          "rate": 3750,
+          "achieved": 3749.942857142857,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 20.78457601500944,
+            "min": 19.51537999998476,
+            "max": 32.76122000001713,
+            "p50": 20.738417500002356,
+            "p90": 21.481535999994364,
+            "p95": 21.704902200011656,
+            "p99": 22.51361716000444
+          },
+          "problems": []
+        },
+        {
+          "rate": 4000,
+          "achieved": 3989.5714285714284,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 22.317826300261256,
+            "min": 19.535308999980018,
+            "max": 264.99302699999504,
+            "p50": 20.791023000001353,
+            "p90": 21.762380800000816,
+            "p95": 23.44309920000714,
+            "p99": 70.29655178001062
+          },
+          "problems": []
+        },
+        {
+          "rate": 4250,
+          "achieved": 4249.028571428571,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 23.510743364856356,
+            "min": 19.549447999975822,
+            "max": 168.18512700002452,
+            "p50": 20.934426500001102,
+            "p90": 24.326549499975314,
+            "p95": 41.25221425000131,
+            "p99": 74.48395860000915
+          },
+          "problems": []
+        },
+        {
+          "rate": 4500,
+          "achieved": 4494.742857142857,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 25.932732617114375,
+            "min": 19.564602999997405,
+            "max": 189.0545800000004,
+            "p50": 21.12344250000453,
+            "p90": 40.89201000002068,
+            "p95": 55.38625499998673,
+            "p99": 77.8003709499935
+          },
+          "problems": []
+        },
+        {
+          "rate": 4750,
+          "achieved": 4742.228571428572,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 30.175297654557067,
+            "min": 19.56182799996764,
+            "max": 182.00350199997828,
+            "p50": 21.342064000005323,
+            "p90": 58.04220090001195,
+            "p95": 73.04446779999651,
+            "p99": 99.29065842998651
+          },
+          "problems": []
+        },
+        {
+          "rate": 5000,
+          "achieved": 4990.971428571429,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 44.54288142259306,
+            "min": 19.57040299999435,
+            "max": 262.6398450000278,
+            "p50": 34.673239499969085,
+            "p90": 86.4250497999946,
+            "p95": 102.44834174999107,
+            "p99": 146.44190898996746
+          },
+          "problems": [
+            "p95 102 ms over the 100 ms goal"
+          ]
+        }
+      ]
+    },
+    "helper_cpu": {
+      "mock-backend": 70.98,
+      "k6": 187.36
+    },
+    "findings": []
+  },
+  "capacity-fast-reactive-parallelgc-default": {
+    "meta": {
+      "id": "capacity-fast-reactive-parallelgc-default",
+      "service": "bff-reactive",
+      "compare_to": null,
+      "java_opts": "-XX:+UseParallelGC -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/20261230-185123/capacity-fast-reactive-parallelgc-default/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+      "env": {
+        "MOCK_WORKERS": "2",
+        "MOCK_CPUS": "2.0",
+        "K6_CPUS": "4.0",
+        "K6_MEMORY": "3G"
+      },
+      "pool_size": 200,
+      "path": "/api/data",
+      "vus": 2000,
+      "k6_cpus": 4.0,
+      "mock_cpus": 2.0,
+      "capacity": {
+        "rates": [
+          2500,
+          3000,
+          3500,
+          3750,
+          4000,
+          4250,
+          4500,
+          4750,
+          5000
+        ],
+        "slo_p95_ms": 100
+      },
+      "ramp_sec": 0,
+      "warmup_sec": 30,
+      "step_sec": 45,
+      "settle_sec": 10,
+      "start": 1798672838.862088,
+      "end": 1798673299.866,
+      "status": "ok",
+      "thresholds_passed": true,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 3368.9280283519142,
+      "p50_ms": 283.87147399998094,
+      "p95_ms": 520.8280956000115,
+      "p99_ms": 600.9175179200066,
+      "max_ms": 778.4553700000218,
+      "min_ms": 19.510563999992627,
+      "error_pct": 0.0,
+      "requests": 1553089,
+      "service_p95_ms": 29.522473172447064,
+      "service_p99_ms": 40.09622186716137,
+      "cpu_pct": 70.1074545373705,
+      "alloc_mb_s": 415.18777212212984,
+      "promoted_mb_s": 0.1699791800838175,
+      "container_mb": 746.3,
+      "heap_max_mb": 527.196907043457,
+      "gc_pauses_per_sec": 0.8533333333333334,
+      "gc_pause_avg_ms": 3.809,
+      "gc_pause_max_ms": 68.606,
+      "gc_pause_time_pct": 0.32504444444444447,
+      "full_gcs": 0
+    },
+    "gc_log": {
+      "pauses": 192,
+      "pause_total_ms": 731.35,
+      "pause_avg_ms": 3.809,
+      "pause_p99_ms": 67.657,
+      "pause_max_ms": 68.606,
+      "full_gcs": 0,
+      "full_gc_max_ms": 0,
+      "heap_after_last_full_gc_mb": null,
+      "zgc_major_cycles": 0,
+      "zgc_minor_cycles": 0,
+      "allocation_stalls": 0,
+      "allocation_stall_max_ms": 0
+    },
+    "capacity": {
+      "max_rate": 3750,
+      "first_failing_rate": 4000,
+      "steps": [
+        {
+          "rate": 2500,
+          "achieved": 2500,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 20.932153376091307,
+            "min": 19.561583000004823,
+            "max": 53.596320000000865,
+            "p50": 20.835717499998186,
+            "p90": 21.579204999996826,
+            "p95": 21.809898599998235,
+            "p99": 23.19989298000074
+          },
+          "problems": []
+        },
+        {
+          "rate": 3000,
+          "achieved": 3000,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 20.985250733152252,
+            "min": 19.613861000001286,
+            "max": 38.84983599999781,
+            "p50": 20.923380000009914,
+            "p90": 21.68780460000404,
+            "p95": 21.936404700001404,
+            "p99": 22.87956618999868
+          },
+          "problems": []
+        },
+        {
+          "rate": 3500,
+          "achieved": 3492.6857142857143,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 23.85560534952233,
+            "min": 19.600870000003045,
+            "max": 162.04888200000406,
+            "p50": 21.00446900001066,
+            "p90": 22.406606700003024,
+            "p95": 39.26565219999795,
+            "p99": 89.59105026999943
+          },
+          "problems": []
+        },
+        {
+          "rate": 3750,
+          "achieved": 3750.0285714285715,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 21.24120910155314,
+            "min": 19.605513999985114,
+            "max": 60.11063899999836,
+            "p50": 21.03170199998616,
+            "p90": 21.955914999982063,
+            "p95": 22.45630649999483,
+            "p99": 26.302296499996352
+          },
+          "problems": []
+        },
+        {
+          "rate": 4000,
+          "achieved": 3696.542857142857,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 228.12300020981115,
+            "min": 19.637890999974484,
+            "max": 778.4553700000218,
+            "p50": 76.84232600000007,
+            "p90": 566.9100670000141,
+            "p95": 609.3123729000386,
+            "p99": 683.2844144600094
+          },
+          "problems": [
+            "only 3,697 req/s done",
+            "p95 609 ms over the 100 ms goal"
+          ]
+        },
+        {
+          "rate": 4250,
+          "achieved": 4175.028571428571,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 353.64795499264,
+            "min": 19.693368000024968,
+            "max": 644.9223560000295,
+            "p50": 366.8177789999988,
+            "p90": 473.7712240000161,
+            "p95": 508.085720500001,
+            "p99": 559.363122499991
+          },
+          "problems": [
+            "p95 508 ms over the 100 ms goal"
+          ]
+        },
+        {
+          "rate": 4500,
+          "achieved": 4257.257142857143,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 419.2542294027625,
+            "min": 223.06883200000516,
+            "max": 740.644601000014,
+            "p50": 411.20851549998116,
+            "p90": 511.9779103000229,
+            "p95": 547.5275622500277,
+            "p99": 602.0024096499875
+          },
+          "problems": [
+            "only 4,257 req/s done",
+            "p95 548 ms over the 100 ms goal"
+          ]
+        },
+        {
+          "rate": 4750,
+          "achieved": 4403.085714285714,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 426.1055669618921,
+            "min": 316.1999189999598,
+            "max": 672.2547520000028,
+            "p50": 415.85211999999785,
+            "p90": 495.0539359000292,
+            "p95": 526.9060773499931,
+            "p99": 574.1729929300303
+          },
+          "problems": [
+            "only 4,403 req/s done",
+            "p95 527 ms over the 100 ms goal"
+          ]
+        },
+        {
+          "rate": 5000,
+          "achieved": 4419.342857142857,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 430.22061825863545,
+            "min": 314.93226600001975,
+            "max": 693.425368999987,
+            "p50": 419.6117139999761,
+            "p90": 493.74185619998855,
+            "p95": 525.5732776000133,
+            "p99": 603.7346516799952
+          },
+          "problems": [
+            "only 4,419 req/s done",
+            "p95 526 ms over the 100 ms goal"
+          ]
+        }
+      ]
+    },
+    "helper_cpu": {
+      "mock-backend": 56.94,
+      "k6": 153.65
+    },
+    "findings": [
+      "NOTE: requests queued for an outbound connection (22 on average) by the failing step"
+    ]
+  },
+  "capacity-fast-reactive-zgc": {
+    "meta": {
+      "id": "capacity-fast-reactive-zgc",
+      "service": "bff-reactive",
+      "compare_to": null,
+      "java_opts": "-XX:+UseZGC -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/20261230-185123/capacity-fast-reactive-zgc/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+      "env": {
+        "MOCK_WORKERS": "2",
+        "MOCK_CPUS": "2.0",
+        "K6_CPUS": "4.0",
+        "K6_MEMORY": "3G"
+      },
+      "pool_size": 200,
+      "path": "/api/data",
+      "vus": 2000,
+      "k6_cpus": 4.0,
+      "mock_cpus": 2.0,
+      "capacity": {
+        "rates": [
+          2500,
+          3000,
+          3500,
+          3750,
+          4000,
+          4250,
+          4500,
+          4750,
+          5000
+        ],
+        "slo_p95_ms": 100
+      },
+      "ramp_sec": 0,
+      "warmup_sec": 30,
+      "step_sec": 45,
+      "settle_sec": 10,
+      "start": 1798673353.4390223,
+      "end": 1798673815.065,
+      "status": "ok",
+      "thresholds_passed": true,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 3165.666731024546,
+      "p50_ms": 21.75392800000029,
+      "p95_ms": 610.8840693999907,
+      "p99_ms": 708.4315816000193,
+      "max_ms": 913.7769189999883,
+      "min_ms": 19.522029000002203,
+      "error_pct": 0.0,
+      "requests": 1461354,
+      "service_p95_ms": 37.060903613496066,
+      "service_p99_ms": 49.869379323220166,
+      "cpu_pct": 75.06131415529175,
+      "alloc_mb_s": 514.4451618097802,
+      "promoted_mb_s": 0.32096754215654605,
+      "container_mb": 1755.136,
+      "heap_max_mb": 1416.0,
+      "gc_pauses_per_sec": 1.6296296296296295,
+      "gc_pause_avg_ms": 0.028,
+      "gc_pause_max_ms": 0.407,
+      "gc_pause_time_pct": 0.004522222222222223,
+      "full_gcs": 0
+    },
+    "gc_log": {
+      "pauses": 440,
+      "pause_total_ms": 12.21,
+      "pause_avg_ms": 0.028,
+      "pause_p99_ms": 0.055,
+      "pause_max_ms": 0.407,
+      "full_gcs": 0,
+      "full_gc_max_ms": 0,
+      "heap_after_last_full_gc_mb": null,
+      "zgc_major_cycles": 34,
+      "zgc_minor_cycles": 90,
+      "allocation_stalls": 0,
+      "allocation_stall_max_ms": 0
+    },
+    "capacity": {
+      "max_rate": 4000,
+      "first_failing_rate": 4250,
+      "steps": [
+        {
+          "rate": 2500,
+          "achieved": 2499.942857142857,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 20.85021293638713,
+            "min": 19.522029000002203,
+            "max": 24.491292999999846,
+            "p50": 20.828871999999144,
+            "p90": 21.538320599999683,
+            "p95": 21.734116249999076,
+            "p99": 22.22481217999152
+          },
+          "problems": []
+        },
+        {
+          "rate": 3000,
+          "achieved": 3000,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 20.93589727383816,
+            "min": 19.585530000003626,
+            "max": 51.10583600000121,
+            "p50": 20.84544049999831,
+            "p90": 21.586401199998512,
+            "p95": 21.80862324999941,
+            "p99": 22.66467231000101
+          },
+          "problems": []
+        },
+        {
+          "rate": 3500,
+          "achieved": 3500.0285714285715,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 21.170547845470796,
+            "min": 19.590828999990762,
+            "max": 69.28029299999916,
+            "p50": 20.973328999994155,
+            "p90": 21.813472000002665,
+            "p95": 22.155249000005707,
+            "p99": 25.63600299999913
+          },
+          "problems": []
+        },
+        {
+          "rate": 3750,
+          "achieved": 3740.8,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 22.728831715148917,
+            "min": 19.60637599999149,
+            "max": 192.89683999999392,
+            "p50": 21.04238049998375,
+            "p90": 22.255922799996828,
+            "p95": 25.278279800007873,
+            "p99": 82.98580942000662
+          },
+          "problems": []
+        },
+        {
+          "rate": 4000,
+          "achieved": 3998.1714285714284,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 28.0081700094329,
+            "min": 19.655251000023632,
+            "max": 211.22304700002482,
+            "p50": 21.188587000001423,
+            "p90": 48.929142499997965,
+            "p95": 70.30450474997937,
+            "p99": 112.35822839999982
+          },
+          "problems": []
+        },
+        {
+          "rate": 4250,
+          "achieved": 4195.028571428571,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 104.94177549213944,
+            "min": 19.69690599997964,
+            "max": 386.5371129999856,
+            "p50": 99.02508799997156,
+            "p90": 211.41658649999698,
+            "p95": 248.62984024998843,
+            "p99": 298.5254512500125
+          },
+          "problems": [
+            "p95 249 ms over the 100 ms goal"
+          ]
+        },
+        {
+          "rate": 4500,
+          "achieved": 3478.2,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 554.6776393135509,
+            "min": 389.26485499997887,
+            "max": 898.5014699999994,
+            "p50": 551.47752699996,
+            "p90": 659.4230308000058,
+            "p95": 692.1576706000138,
+            "p99": 772.1320928799979
+          },
+          "problems": [
+            "only 3,478 req/s done",
+            "p95 692 ms over the 100 ms goal"
+          ]
+        },
+        {
+          "rate": 4750,
+          "achieved": 3586.2285714285713,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 540.18906497127,
+            "min": 337.8690650000005,
+            "max": 913.7769189999883,
+            "p50": 531.3950020000086,
+            "p90": 629.9747155999798,
+            "p95": 682.6031871499856,
+            "p99": 780.4285574899772
+          },
+          "problems": [
+            "only 3,586 req/s done",
+            "p95 683 ms over the 100 ms goal"
+          ]
+        },
+        {
+          "rate": 5000,
+          "achieved": 3626.4,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 534.8759052678765,
+            "min": 357.66178599999756,
+            "max": 826.9725449999887,
+            "p50": 527.9383660000098,
+            "p90": 617.2504708000232,
+            "p95": 667.0244938999922,
+            "p99": 716.7630368799978
+          },
+          "problems": [
+            "only 3,626 req/s done",
+            "p95 667 ms over the 100 ms goal"
+          ]
+        }
+      ]
+    },
+    "helper_cpu": {
+      "mock-backend": 59.13,
+      "k6": 156.74
+    },
+    "findings": [
+      "NOTE: requests queued for an outbound connection (4 on average) by the failing step"
+    ]
+  },
+  "capacity-fast-golang": {
+    "meta": {
+      "id": "capacity-fast-golang",
+      "service": "bff-golang",
+      "compare_to": null,
+      "java_opts": null,
+      "env": {
+        "MOCK_WORKERS": "2",
+        "MOCK_CPUS": "2.0",
+        "K6_CPUS": "4.0",
+        "K6_MEMORY": "3G"
+      },
+      "pool_size": 200,
+      "path": "/api/data",
+      "vus": 2000,
+      "k6_cpus": 4.0,
+      "mock_cpus": 2.0,
+      "capacity": {
+        "rates": [
+          2500,
+          3000,
+          3500,
+          3750,
+          4000,
+          4250,
+          4500,
+          4750,
+          5000
+        ],
+        "slo_p95_ms": 100
+      },
+      "ramp_sec": 0,
+      "warmup_sec": 30,
+      "step_sec": 45,
+      "settle_sec": 10,
+      "start": 1798673870.7986429,
+      "end": 1798674331.131,
+      "status": "ok",
+      "thresholds_passed": true,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 3466.869045607596,
+      "p50_ms": 22.072442500006282,
+      "p95_ms": 444.9428009999957,
+      "p99_ms": 517.9537859999831,
+      "max_ms": 1068.5795859999873,
+      "min_ms": 19.44020999999102,
+      "error_pct": 0.0,
+      "requests": 1595912,
+      "service_p95_ms": 32.77486309230206,
+      "service_p99_ms": 49.52511453665394,
+      "cpu_pct": 72.46230934328095,
+      "alloc_mb_s": 668.3564766607036,
+      "promoted_mb_s": null,
+      "container_mb": 73.66,
+      "heap_max_mb": 36.5546875,
+      "gc_pause_avg_ms": 0.058745852297172135
+    },
+    "gc_log": null,
+    "capacity": {
+      "max_rate": 4250,
+      "first_failing_rate": 4500,
+      "steps": [
+        {
+          "rate": 2500,
+          "achieved": 2500,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 21.000787670788384,
+            "min": 19.44962899999722,
+            "max": 76.36864499999702,
+            "p50": 20.830489000000647,
+            "p90": 21.662151700001477,
+            "p95": 22.059639149995842,
+            "p99": 23.735301239997842
+          },
+          "problems": []
+        },
+        {
+          "rate": 3000,
+          "achieved": 3000.0285714285715,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 21.15523991395326,
+            "min": 19.49593700000307,
+            "max": 53.69774499999036,
+            "p50": 20.953566999998145,
+            "p90": 22.00668799999306,
+            "p95": 22.560509999991485,
+            "p99": 25.740309999996434
+          },
+          "problems": []
+        },
+        {
+          "rate": 3500,
+          "achieved": 3499.5714285714284,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 22.48408926955134,
+            "min": 19.44020999999102,
+            "max": 177.7143329999978,
+            "p50": 21.129080000018007,
+            "p90": 22.873866199993262,
+            "p95": 24.629902400016213,
+            "p99": 64.69823111998646
+          },
+          "problems": []
+        },
+        {
+          "rate": 3750,
+          "achieved": 3749.9142857142856,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 22.457046611983337,
+            "min": 19.51970399999864,
+            "max": 127.93306900000523,
+            "p50": 21.342079999991658,
+            "p90": 23.727201600008527,
+            "p95": 27.08629169999238,
+            "p99": 48.64365397999798
+          },
+          "problems": []
+        },
+        {
+          "rate": 4000,
+          "achieved": 4000,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 22.595670634149876,
+            "min": 19.48094400001821,
+            "max": 132.54835400003105,
+            "p50": 21.434703000006436,
+            "p90": 24.358902900010193,
+            "p95": 27.942993899992604,
+            "p99": 45.818567900009974
+          },
+          "problems": []
+        },
+        {
+          "rate": 4250,
+          "achieved": 4242.685714285714,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 25.905213666552246,
+            "min": 19.516425000012937,
+            "max": 223.0345520000382,
+            "p50": 21.598927499976163,
+            "p90": 31.962397700022272,
+            "p95": 51.19062500000664,
+            "p99": 102.96223070000163
+          },
+          "problems": []
+        },
+        {
+          "rate": 4500,
+          "achieved": 4400.085714285714,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 168.589305045751,
+            "min": 19.558930999987734,
+            "max": 526.7286820000083,
+            "p50": 165.98186799997526,
+            "p90": 328.82028120000217,
+            "p95": 358.4727211999747,
+            "p99": 431.97250028001406
+          },
+          "problems": [
+            "p95 358 ms over the 100 ms goal"
+          ]
+        },
+        {
+          "rate": 4750,
+          "achieved": 4587.914285714286,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 408.73956820237015,
+            "min": 297.07742900000056,
+            "max": 619.5140110000002,
+            "p50": 401.0565729999904,
+            "p90": 466.84297660000897,
+            "p95": 494.18185340000383,
+            "p99": 531.1848487599939
+          },
+          "problems": [
+            "only 4,588 req/s done",
+            "p95 494 ms over the 100 ms goal"
+          ]
+        },
+        {
+          "rate": 5000,
+          "achieved": 4586.4,
+          "failed_rate": 0,
+          "latency_ms": {
+            "avg": 403.62954092480015,
+            "min": 204.01518200000635,
+            "max": 1068.5795859999873,
+            "p50": 401.28407150001965,
+            "p90": 492.10771409999285,
+            "p95": 539.5662945000174,
+            "p99": 813.4836995599956
+          },
+          "problems": [
+            "only 4,586 req/s done",
+            "p95 540 ms over the 100 ms goal"
+          ]
+        }
+      ]
+    },
+    "helper_cpu": {
+      "mock-backend": 56.25,
+      "k6": 190.58
+    },
+    "findings": []
+  },
+  "capacity-slow-blocking-parallelgc-default": {
+    "meta": {
+      "id": "capacity-slow-blocking-parallelgc-default",
+      "service": "bff-blocking",
+      "compare_to": null,
+      "java_opts": "-XX:+UseParallelGC -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/20261230-185123/capacity-slow-blocking-parallelgc-default/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+      "env": {
+        "OUTBOUND_TIMEOUT_MS": "900",
+        "HTTP_WORKERS": "1200",
+        "MOCK_WORKERS": "2",
+        "MOCK_CPUS": "2.0",
+        "K6_CPUS": "4.0",
+        "K6_MEMORY": "3G"
+      },
+      "pool_size": 2000,
+      "path": "/api/aggregate",
+      "vus": 2000,
+      "k6_cpus": 4.0,
+      "mock_cpus": 2.0,
+      "capacity": {
+        "rates": [
+          600,
+          800,
+          1000,
+          1200,
+          1300,
+          1400,
+          1500,
+          1600,
+          1800,
+          2000,
+          2200
+        ],
+        "slo_p95_ms": 900
+      },
+      "ramp_sec": 0,
+      "warmup_sec": 30,
+      "step_sec": 45,
+      "settle_sec": 10,
+      "start": 1798674383.6705942,
+      "end": 1798674940.806,
+      "status": "ok",
+      "thresholds_passed": true,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 1222.7440456339434,
+      "p50_ms": 539.6976079999984,
+      "p95_ms": 1114.4842173000136,
+      "p99_ms": 1308.6247485699812,
+      "max_ms": 2160.971524999952,
+      "min_ms": 399.84105400000556,
+      "error_pct": 0.5015897621081743,
+      "requests": 681234,
+      "service_p95_ms": 617.1323766055715,
+      "service_p99_ms": 641.0521268308089,
+      "cpu_pct": 61.64141923436042,
+      "alloc_mb_s": 1043.2989160879097,
+      "promoted_mb_s": 35.06514371361454,
+      "container_mb": 1955.84,
+      "heap_max_mb": 1381.4118118286133,
+      "gc_pauses_per_sec": 2.6533333333333333,
+      "gc_pause_avg_ms": 18.371,
+      "gc_pause_max_ms": 142.203,
+      "gc_pause_time_pct": 4.874442222222222,
+      "full_gcs": 21
+    },
+    "gc_log": {
+      "pauses": 1194,
+      "pause_total_ms": 21934.99,
+      "pause_avg_ms": 18.371,
+      "pause_p99_ms": 82.591,
+      "pause_max_ms": 142.203,
+      "full_gcs": 21,
+      "full_gc_max_ms": 142.203,
+      "heap_after_last_full_gc_mb": 203,
+      "zgc_major_cycles": 0,
+      "zgc_minor_cycles": 0,
+      "allocation_stalls": 0,
+      "allocation_stall_max_ms": 0
+    },
+    "capacity": {
+      "max_rate": 1800,
+      "first_failing_rate": 2000,
+      "steps": [
+        {
+          "rate": 600,
+          "achieved": 599.9428571428572,
+          "failed_rate": 0.005000476235831984,
+          "latency_ms": {
+            "avg": 503.53046851557355,
+            "min": 399.9253210000012,
+            "max": 1057.7218989999988,
+            "p50": 501.2066454999964,
+            "p90": 582.0226587000034,
+            "p95": 592.389745350002,
+            "p99": 600.2455123000093
+          },
+          "problems": []
+        },
+        {
+          "rate": 800,
+          "achieved": 799.8857142857142,
+          "failed_rate": 0.005322188884126304,
+          "latency_ms": {
+            "avg": 504.6644351759201,
+            "min": 399.8943629999918,
+            "max": 1063.185454999991,
+            "p50": 502.75797299999294,
+            "p90": 582.3278500000035,
+            "p95": 592.2012577500026,
+            "p99": 600.4343851999956
+          },
+          "problems": []
+        },
+        {
+          "rate": 1000,
+          "achieved": 999.6571428571428,
+          "failed_rate": 0.0048873899622727795,
+          "latency_ms": {
+            "avg": 504.49575030970885,
+            "min": 400.16224399998663,
+            "max": 1067.3540979999964,
+            "p50": 502.2347459999924,
+            "p90": 582.8014441000057,
+            "p95": 592.907993399993,
+            "p99": 601.0080146400161
+          },
+          "problems": []
+        },
+        {
+          "rate": 1200,
+          "achieved": 1199.6857142857143,
+          "failed_rate": 0.004810783776703422,
+          "latency_ms": {
+            "avg": 506.51169676398865,
+            "min": 399.94667599999866,
+            "max": 1077.643887000017,
+            "p50": 504.53359100002683,
+            "p90": 584.5434915999821,
+            "p95": 594.5722853999919,
+            "p99": 607.4925472800124
+          },
+          "problems": []
+        },
+        {
+          "rate": 1300,
+          "achieved": 1299.4857142857143,
+          "failed_rate": 0.004968998724770239,
+          "latency_ms": {
+            "avg": 506.45804822309844,
+            "min": 399.89831499998155,
+            "max": 1067.0556359999985,
+            "p50": 504.31340450000016,
+            "p90": 584.6255333000134,
+            "p95": 594.7473617500078,
+            "p99": 608.3460959700219
+          },
+          "problems": []
+        },
+        {
+          "rate": 1400,
+          "achieved": 1398.6285714285714,
+          "failed_rate": 0.005066187285504167,
+          "latency_ms": {
+            "avg": 507.3993943019557,
+            "min": 399.9900450000149,
+            "max": 1112.0339200000244,
+            "p50": 505.4276569999863,
+            "p90": 585.3554356999721,
+            "p95": 595.6908682000123,
+            "p99": 611.6894654499775
+          },
+          "problems": []
+        },
+        {
+          "rate": 1500,
+          "achieved": 1499.4285714285713,
+          "failed_rate": 0.004897103658536585,
+          "latency_ms": {
+            "avg": 507.9663937618854,
+            "min": 400.03323899995837,
+            "max": 1109.1432879999863,
+            "p50": 505.8333174999776,
+            "p90": 585.7897244000081,
+            "p95": 596.0129240999674,
+            "p99": 613.8662643300382
+          },
+          "problems": []
+        },
+        {
+          "rate": 1600,
+          "achieved": 1596.1142857142856,
+          "failed_rate": 0.005513389660604325,
+          "latency_ms": {
+            "avg": 514.8573384506619,
+            "min": 400.1216160000348,
+            "max": 1159.1636889999702,
+            "p50": 511.54372350000756,
+            "p90": 593.0272782999743,
+            "p95": 604.4183075500158,
+            "p99": 682.3521174200133
+          },
+          "problems": []
+        },
+        {
+          "rate": 1800,
+          "achieved": 1791.2,
+          "failed_rate": 0.00513622152746762,
+          "latency_ms": {
+            "avg": 531.1842963735999,
+            "min": 400.2806829999983,
+            "max": 1297.9359140000035,
+            "p50": 526.9935979999793,
+            "p90": 615.5449829999556,
+            "p95": 652.7788465499953,
+            "p99": 758.8257420000326
+          },
+          "problems": []
+        },
+        {
+          "rate": 2000,
+          "achieved": 1828.5428571428572,
+          "failed_rate": 0.004875076173065204,
+          "latency_ms": {
+            "avg": 1048.8991961560826,
+            "min": 635.5006750000225,
+            "max": 2160.971524999952,
+            "p50": 1030.619377999975,
+            "p90": 1225.866745399999,
+            "p95": 1306.3198104999792,
+            "p99": 1514.395401200008
+          },
+          "problems": [
+            "only 1,829 req/s done",
+            "p95 1,306 ms over the 900 ms goal"
+          ]
+        },
+        {
+          "rate": 2200,
+          "achieved": 1889.057142857143,
+          "failed_rate": 0.004945777939107945,
+          "latency_ms": {
+            "avg": 1026.4877795225339,
+            "min": 613.5647030000301,
+            "max": 2087.9363449999605,
+            "p50": 1003.1794060000236,
+            "p90": 1194.2206640000093,
+            "p95": 1285.69442999997,
+            "p99": 1512.5149957999704
+          },
+          "problems": [
+            "only 1,889 req/s done",
+            "p95 1,286 ms over the 900 ms goal"
+          ]
+        }
+      ]
+    },
+    "helper_cpu": {
+      "mock-backend": 90.16,
+      "k6": 111.2
+    },
+    "findings": [
+      "NOTE: 21 Full GC(s) in steady state, worst 142.203 ms",
+      "NOTE: old generation keeps growing during the run; a longer test may hit Full GCs"
+    ]
+  },
+  "capacity-slow-blocking-parallelgc-tuned": {
+    "meta": {
+      "id": "capacity-slow-blocking-parallelgc-tuned",
+      "service": "bff-blocking",
+      "compare_to": null,
+      "java_opts": "-XX:+UseParallelGC -XX:MaxGCPauseMillis=200 -XX:GCTimeRatio=9 -XX:SurvivorRatio=4 -XX:ParallelGCThreads=2 -XX:NewSize=650m -XX:MaxNewSize=750m -XX:-UseAdaptiveSizePolicy -XX:MaxHeapFreeRatio=100 -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/20261230-185123/capacity-slow-blocking-parallelgc-tuned/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+      "env": {
+        "OUTBOUND_TIMEOUT_MS": "900",
+        "HTTP_WORKERS": "1200",
+        "MOCK_WORKERS": "2",
+        "MOCK_CPUS": "2.0",
+        "K6_CPUS": "4.0",
+        "K6_MEMORY": "3G"
+      },
+      "pool_size": 2000,
+      "path": "/api/aggregate",
+      "vus": 2000,
+      "k6_cpus": 4.0,
+      "mock_cpus": 2.0,
+      "capacity": {
+        "rates": [
+          600,
+          800,
+          1000,
+          1200,
+          1300,
+          1400,
+          1500,
+          1600,
+          1800,
+          2000,
+          2200
+        ],
+        "slo_p95_ms": 900
+      },
+      "ramp_sec": 0,
+      "warmup_sec": 30,
+      "step_sec": 45,
+      "settle_sec": 10,
+      "start": 1798674993.9333956,
+      "end": 1798675553.293,
+      "status": "ok",
+      "thresholds_passed": true,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 1148.90849288371,
+      "p50_ms": 830.457848000013,
+      "p95_ms": 1548.3631805999783,
+      "p99_ms": 1883.9343427699787,
+      "max_ms": 4567.576627000017,
+      "min_ms": 399.82468899999526,
+      "error_pct": 0.4976246901516059,
+      "requests": 642653,
+      "service_p95_ms": 626.7045930767354,
+      "service_p99_ms": 651.083091069816,
+      "cpu_pct": 54.1190139749439,
+      "alloc_mb_s": 894.008672883472,
+      "promoted_mb_s": 0.2567675342360245,
+      "container_mb": 1201.152,
+      "heap_max_mb": 594.8212203979492,
+      "gc_pauses_per_sec": 2.1396825396825396,
+      "gc_pause_avg_ms": 15.045,
+      "gc_pause_max_ms": 103.266,
+      "gc_pause_time_pct": 3.219152380952381,
+      "full_gcs": 0
+    },
+    "gc_log": {
+      "pauses": 674,
+      "pause_total_ms": 10140.33,
+      "pause_avg_ms": 15.045,
+      "pause_p99_ms": 87.386,
+      "pause_max_ms": 103.266,
+      "full_gcs": 0,
+      "full_gc_max_ms": 0,
+      "heap_after_last_full_gc_mb": null,
+      "zgc_major_cycles": 0,
+      "zgc_minor_cycles": 0,
+      "allocation_stalls": 0,
+      "allocation_stall_max_ms": 0
+    },
+    "capacity": {
+      "max_rate": 1400,
+      "first_failing_rate": 1500,
+      "steps": [
+        {
+          "rate": 600,
+          "achieved": 599.9428571428572,
+          "failed_rate": 0.004809981903038385,
+          "latency_ms": {
+            "avg": 504.11676942566146,
+            "min": 400.2112589999943,
+            "max": 1056.5309600000053,
+            "p50": 501.2739145000037,
+            "p90": 582.4319126000023,
+            "p95": 591.9755145999954,
+            "p99": 600.1721787599915
+          },
+          "problems": []
+        },
+        {
+          "rate": 800,
+          "achieved": 799.9142857142857,
+          "failed_rate": 0.00478622709576026,
+          "latency_ms": {
+            "avg": 503.74436104360774,
+            "min": 399.82468899999526,
+            "max": 1056.9436509999994,
+            "p50": 501.7105910000118,
+            "p90": 582.0963843999996,
+            "p95": 592.2458345999985,
+            "p99": 600.5680176400093
+          },
+          "problems": []
+        },
+        {
+          "rate": 1000,
+          "achieved": 999.9142857142857,
+          "failed_rate": 0.005143297996971169,
+          "latency_ms": {
+            "avg": 504.97316548178253,
+            "min": 399.866750999997,
+            "max": 1064.3363350000059,
+            "p50": 501.8249009999837,
+            "p90": 583.6305952000048,
+            "p95": 593.4484489999858,
+            "p99": 601.8479749999944
+          },
+          "problems": []
+        },
+        {
+          "rate": 1200,
+          "achieved": 1199.3714285714286,
+          "failed_rate": 0.004430892372194959,
+          "latency_ms": {
+            "avg": 505.7338504356539,
+            "min": 399.8581670000237,
+            "max": 1085.0095470000042,
+            "p50": 503.87981099999774,
+            "p90": 584.0062556000094,
+            "p95": 593.9821713500145,
+            "p99": 604.2284282600042
+          },
+          "problems": []
+        },
+        {
+          "rate": 1300,
+          "achieved": 1299.8285714285714,
+          "failed_rate": 0.004813821602848727,
+          "latency_ms": {
+            "avg": 505.4233985756168,
+            "min": 399.9115980000148,
+            "max": 1070.300438000002,
+            "p50": 502.7989705000034,
+            "p90": 584.0865805000054,
+            "p95": 593.8817435999954,
+            "p99": 605.1749279700016
+          },
+          "problems": []
+        },
+        {
+          "rate": 1400,
+          "achieved": 1399.4285714285713,
+          "failed_rate": 0.005165373621886484,
+          "latency_ms": {
+            "avg": 507.4985348575685,
+            "min": 400.05687300004035,
+            "max": 1091.0221300000273,
+            "p50": 505.2018364999994,
+            "p90": 585.3281951000239,
+            "p95": 595.2286638499718,
+            "p99": 609.4517046099775
+          },
+          "problems": []
+        },
+        {
+          "rate": 1500,
+          "achieved": 1441.2857142857142,
+          "failed_rate": 0.005471305382099316,
+          "latency_ms": {
+            "avg": 1121.0773830962887,
+            "min": 416.08612900000116,
+            "max": 4567.576627000017,
+            "p50": 1076.48044100003,
+            "p90": 1565.3029723999955,
+            "p95": 1753.0120824000182,
+            "p99": 2221.7035893200014
+          },
+          "problems": [
+            "only 1,441 req/s done",
+            "p95 1,753 ms over the 900 ms goal"
+          ]
+        },
+        {
+          "rate": 1600,
+          "achieved": 1572.4571428571428,
+          "failed_rate": 0.004796860236935823,
+          "latency_ms": {
+            "avg": 1170.241038351684,
+            "min": 473.83409899997844,
+            "max": 2780.587978999999,
+            "p50": 1122.529967999987,
+            "p90": 1514.3011029999973,
+            "p95": 1651.3473467500103,
+            "p99": 1935.0199756499742
+          },
+          "problems": [
+            "p95 1,651 ms over the 900 ms goal"
+          ]
+        },
+        {
+          "rate": 1800,
+          "achieved": 1596.057142857143,
+          "failed_rate": 0.005066055637105725,
+          "latency_ms": {
+            "avg": 1213.5911815484685,
+            "min": 508.23182500001064,
+            "max": 2853.7725859999473,
+            "p50": 1170.6108324999896,
+            "p90": 1510.6543119999917,
+            "p95": 1650.421270900013,
+            "p99": 1950.0463828799957
+          },
+          "problems": [
+            "only 1,596 req/s done",
+            "p95 1,650 ms over the 900 ms goal"
+          ]
+        },
+        {
+          "rate": 2000,
+          "achieved": 1561.5714285714287,
+          "failed_rate": 0.004537553746226329,
+          "latency_ms": {
+            "avg": 1254.110452546471,
+            "min": 546.0642830000279,
+            "max": 3083.580298999966,
+            "p50": 1194.6985499999896,
+            "p90": 1583.7363990000292,
+            "p95": 1762.59146009999,
+            "p99": 2147.7755638199915
+          },
+          "problems": [
+            "only 1,562 req/s done",
+            "p95 1,763 ms over the 900 ms goal"
+          ]
+        },
+        {
+          "rate": 2200,
+          "achieved": 1595.1714285714286,
+          "failed_rate": 0.005068868549730436,
+          "latency_ms": {
+            "avg": 1227.5453845136844,
+            "min": 479.58128199996617,
+            "max": 2676.188724000006,
+            "p50": 1180.90496149999,
+            "p90": 1529.9367325000258,
+            "p95": 1668.0107842500188,
+            "p99": 1970.2996072999906
+          },
+          "problems": [
+            "only 1,595 req/s done",
+            "p95 1,668 ms over the 900 ms goal"
+          ]
+        }
+      ]
+    },
+    "helper_cpu": {
+      "mock-backend": 82.18,
+      "k6": 104.08
+    },
+    "findings": []
+  },
+  "capacity-slow-reactive-zgc": {
+    "meta": {
+      "id": "capacity-slow-reactive-zgc",
+      "service": "bff-reactive",
+      "compare_to": null,
+      "java_opts": "-XX:+UseZGC -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/20261230-185123/capacity-slow-reactive-zgc/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+      "env": {
+        "OUTBOUND_TIMEOUT_MS": "900",
+        "HTTP_WORKERS": "1200",
+        "MOCK_WORKERS": "2",
+        "MOCK_CPUS": "2.0",
+        "K6_CPUS": "4.0",
+        "K6_MEMORY": "3G"
+      },
+      "pool_size": 2000,
+      "path": "/api/aggregate",
+      "vus": 2000,
+      "k6_cpus": 4.0,
+      "mock_cpus": 2.0,
+      "capacity": {
+        "rates": [
+          600,
+          800,
+          1000,
+          1200,
+          1300,
+          1400,
+          1500,
+          1600,
+          1800,
+          2000,
+          2200
+        ],
+        "slo_p95_ms": 900
+      },
+      "ramp_sec": 0,
+      "warmup_sec": 30,
+      "step_sec": 45,
+      "settle_sec": 10,
+      "start": 1798675607.385819,
+      "end": 1798676167.164,
+      "status": "ok",
+      "thresholds_passed": true,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 822.477573321244,
+      "p50_ms": 1690.9555919999973,
+      "p95_ms": 2953.9481933999677,
+      "p99_ms": 3464.076228320008,
+      "max_ms": 5825.376876999958,
+      "min_ms": 400.1360049999847,
+      "error_pct": 2.3537972002910483,
+      "requests": 460405,
+      "service_p95_ms": 720.904394099509,
+      "service_p99_ms": 771.7611184429413,
+      "cpu_pct": 64.50722655456072,
+      "alloc_mb_s": 491.97842409699047,
+      "promoted_mb_s": 1.1419119488679748,
+      "container_mb": 1923.072,
+      "heap_max_mb": 1310.0,
+      "gc_pauses_per_sec": 1.7644444444444445,
+      "gc_pause_avg_ms": 0.033,
+      "gc_pause_max_ms": 0.243,
+      "gc_pause_time_pct": 0.005737777777777777,
+      "full_gcs": 0
+    },
+    "gc_log": {
+      "pauses": 397,
+      "pause_total_ms": 12.91,
+      "pause_avg_ms": 0.033,
+      "pause_p99_ms": 0.148,
+      "pause_max_ms": 0.243,
+      "full_gcs": 0,
+      "full_gc_max_ms": 0,
+      "heap_after_last_full_gc_mb": null,
+      "zgc_major_cycles": 15,
+      "zgc_minor_cycles": 107,
+      "allocation_stalls": 0,
+      "allocation_stall_max_ms": 0
+    },
+    "capacity": {
+      "max_rate": 1200,
+      "first_failing_rate": 1300,
+      "steps": [
+        {
+          "rate": 600,
+          "achieved": 599.9428571428572,
+          "failed_rate": 0.005381464901419183,
+          "latency_ms": {
+            "avg": 504.09420037999,
+            "min": 400.35741199999984,
+            "max": 1054.5944119999963,
+            "p50": 501.08677150000074,
+            "p90": 582.6117693999986,
+            "p95": 592.5272762999957,
+            "p99": 600.873244709999
+          },
+          "problems": []
+        },
+        {
+          "rate": 800,
+          "achieved": 799.8,
+          "failed_rate": 0.005322759261243882,
+          "latency_ms": {
+            "avg": 505.147413510878,
+            "min": 400.4210070000014,
+            "max": 1079.4668489999992,
+            "p50": 503.18280499999577,
+            "p90": 582.8930033999982,
+            "p95": 593.179705400005,
+            "p99": 601.1587220800061
+          },
+          "problems": []
+        },
+        {
+          "rate": 1000,
+          "achieved": 998.8571428571429,
+          "failed_rate": 0.005205949656750572,
+          "latency_ms": {
+            "avg": 506.48499503006275,
+            "min": 400.47147600001387,
+            "max": 1117.6769249999775,
+            "p50": 504.3728415000073,
+            "p90": 584.2156669000076,
+            "p95": 594.3690745999957,
+            "p99": 615.6131300199999
+          },
+          "problems": []
+        },
+        {
+          "rate": 1200,
+          "achieved": 1197.142857142857,
+          "failed_rate": 0.005250596658711217,
+          "latency_ms": {
+            "avg": 517.7204965844377,
+            "min": 400.1360049999847,
+            "max": 1357.4026809999916,
+            "p50": 513.5384245000026,
+            "p90": 595.6850908000049,
+            "p95": 613.3731669500056,
+            "p99": 765.4503942700019
+          },
+          "problems": []
+        },
+        {
+          "rate": 1300,
+          "achieved": 1063.7428571428572,
+          "failed_rate": 0.005156992828556848,
+          "latency_ms": {
+            "avg": 1814.5440966917913,
+            "min": 931.9376090000026,
+            "max": 3225.8866450000064,
+            "p50": 1800.4427450000014,
+            "p90": 2150.2538389999995,
+            "p95": 2251.9328539999988,
+            "p99": 2443.516981099995
+          },
+          "problems": [
+            "only 1,064 req/s done",
+            "p95 2,252 ms over the 900 ms goal"
+          ]
+        },
+        {
+          "rate": 1400,
+          "achieved": 1069.2857142857142,
+          "failed_rate": 0.005424181696726787,
+          "latency_ms": {
+            "avg": 1835.4162116402906,
+            "min": 878.3454680000219,
+            "max": 3220.834630000016,
+            "p50": 1814.476641000004,
+            "p90": 2190.267021200023,
+            "p95": 2301.555777800008,
+            "p99": 2560.8938778799825
+          },
+          "problems": [
+            "only 1,069 req/s done",
+            "p95 2,302 ms over the 900 ms goal"
+          ]
+        },
+        {
+          "rate": 1500,
+          "achieved": 930.2,
+          "failed_rate": 0.03922351568019166,
+          "latency_ms": {
+            "avg": 2148.2848523832026,
+            "min": 796.4109640000328,
+            "max": 4768.924901999958,
+            "p50": 2076.4150709999735,
+            "p90": 2777.8114178000196,
+            "p95": 3017.0766936000027,
+            "p99": 3464.9783363199826
+          },
+          "problems": [
+            "only 930 req/s done",
+            "3.9% failed",
+            "p95 3,017 ms over the 900 ms goal"
+          ]
+        },
+        {
+          "rate": 1600,
+          "achieved": 779.0857142857143,
+          "failed_rate": 0.07554642804752824,
+          "latency_ms": {
+            "avg": 2517.337084098008,
+            "min": 815.5480540000259,
+            "max": 5015.706712000001,
+            "p50": 2495.470538000034,
+            "p90": 3173.059764399988,
+            "p95": 3379.3808230000277,
+            "p99": 3760.928729679965
+          },
+          "problems": [
+            "only 779 req/s done",
+            "7.6% failed",
+            "p95 3,379 ms over the 900 ms goal"
+          ]
+        },
+        {
+          "rate": 1800,
+          "achieved": 839.4857142857143,
+          "failed_rate": 0.027840174256347425,
+          "latency_ms": {
+            "avg": 2314.5716581535644,
+            "min": 684.8925149999741,
+            "max": 4872.464030999985,
+            "p50": 2309.5426429999857,
+            "p90": 2914.0954067999705,
+            "p95": 3111.875059449952,
+            "p99": 3530.1598239099862
+          },
+          "problems": [
+            "only 839 req/s done",
+            "2.8% failed",
+            "p95 3,112 ms over the 900 ms goal"
+          ]
+        },
+        {
+          "rate": 2000,
+          "achieved": 904.7142857142857,
+          "failed_rate": 0.0242854887099321,
+          "latency_ms": {
+            "avg": 2166.950124936027,
+            "min": 807.0955769999805,
+            "max": 4491.268920999988,
+            "p50": 2129.488718000028,
+            "p90": 2818.299060800001,
+            "p95": 3066.4609358000025,
+            "p99": 3417.105336759996
+          },
+          "problems": [
+            "only 905 req/s done",
+            "2.4% failed",
+            "p95 3,066 ms over the 900 ms goal"
+          ]
+        },
+        {
+          "rate": 2200,
+          "achieved": 831.7142857142857,
+          "failed_rate": 0.0844726897973205,
+          "latency_ms": {
+            "avg": 2358.7048833322056,
+            "min": 653.4447010000305,
+            "max": 5338.380529999992,
+            "p50": 2311.9392984999986,
+            "p90": 3111.583647399997,
+            "p95": 3356.8312020999865,
+            "p99": 3838.584379260014
+          },
+          "problems": [
+            "only 832 req/s done",
+            "8.4% failed",
+            "p95 3,357 ms over the 900 ms goal"
+          ]
+        }
+      ]
+    },
+    "helper_cpu": {
+      "mock-backend": 85.53,
+      "k6": 116.99
+    },
+    "findings": []
+  },
+  "capacity-slow-golang": {
+    "meta": {
+      "id": "capacity-slow-golang",
+      "service": "bff-golang",
+      "compare_to": null,
+      "java_opts": null,
+      "env": {
+        "OUTBOUND_TIMEOUT_MS": "900",
+        "HTTP_WORKERS": "1200",
+        "MOCK_WORKERS": "2",
+        "MOCK_CPUS": "2.0",
+        "K6_CPUS": "4.0",
+        "K6_MEMORY": "3G"
+      },
+      "pool_size": 2000,
+      "path": "/api/aggregate",
+      "vus": 2000,
+      "k6_cpus": 4.0,
+      "mock_cpus": 2.0,
+      "capacity": {
+        "rates": [
+          600,
+          800,
+          1000,
+          1200,
+          1300,
+          1400,
+          1500,
+          1600,
+          1800,
+          2000,
+          2200
+        ],
+        "slo_p95_ms": 900
+      },
+      "ramp_sec": 0,
+      "warmup_sec": 30,
+      "step_sec": 45,
+      "settle_sec": 10,
+      "start": 1798676222.673079,
+      "end": 1798676780.412,
+      "status": "ok",
+      "thresholds_passed": true,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 1250.0311054273707,
+      "p50_ms": 527.3594734999959,
+      "p95_ms": 911.9993306500029,
+      "p99_ms": 1084.0910636900126,
+      "max_ms": 1846.560356000046,
+      "min_ms": 399.76523400000326,
+      "error_pct": 0.505887195904709,
+      "requests": 697191,
+      "service_p95_ms": 609.2246751610696,
+      "service_p99_ms": 672.7411810636962,
+      "cpu_pct": 60.784530514745185,
+      "alloc_mb_s": 1090.3425983657523,
+      "promoted_mb_s": null,
+      "container_mb": 517.0,
+      "heap_max_mb": 361.96875,
+      "gc_pause_avg_ms": 0.06666983798273544
+    },
+    "gc_log": null,
+    "capacity": {
+      "max_rate": 2000,
+      "first_failing_rate": 2200,
+      "steps": [
+        {
+          "rate": 600,
+          "achieved": 599.9428571428572,
+          "failed_rate": 0.0054290884846175825,
+          "latency_ms": {
+            "avg": 504.69204676540346,
+            "min": 399.9383699999984,
+            "max": 1053.4454430000083,
+            "p50": 502.2780320000012,
+            "p90": 582.201497099998,
+            "p95": 592.6719962500025,
+            "p99": 600.2803187600013
+          },
+          "problems": []
+        },
+        {
+          "rate": 800,
+          "achieved": 799.8,
+          "failed_rate": 0.004929803879541314,
+          "latency_ms": {
+            "avg": 504.26059342571523,
+            "min": 400.2256960000033,
+            "max": 1053.8944129999963,
+            "p50": 502.2919080000008,
+            "p90": 582.2421020000056,
+            "p95": 592.4707577999925,
+            "p99": 600.5457896000042
+          },
+          "problems": []
+        },
+        {
+          "rate": 1000,
+          "achieved": 997.0285714285715,
+          "failed_rate": 0.0050435580009170105,
+          "latency_ms": {
+            "avg": 506.86017455436297,
+            "min": 399.95020100001136,
+            "max": 1170.7380740000008,
+            "p50": 503.9252589999967,
+            "p90": 585.371985500005,
+            "p95": 595.4658882499996,
+            "p99": 673.1449134499729
+          },
+          "problems": []
+        },
+        {
+          "rate": 1200,
+          "achieved": 1199.857142857143,
+          "failed_rate": 0.005524467198476009,
+          "latency_ms": {
+            "avg": 504.9363706534047,
+            "min": 399.76523400000326,
+            "max": 1059.5795390000162,
+            "p50": 502.5331960000101,
+            "p90": 583.4186704000019,
+            "p95": 593.4502068999993,
+            "p99": 601.3251156199908
+          },
+          "problems": []
+        },
+        {
+          "rate": 1300,
+          "achieved": 1299.7142857142858,
+          "failed_rate": 0.005122004836227743,
+          "latency_ms": {
+            "avg": 505.2997643369718,
+            "min": 399.96106100002316,
+            "max": 1066.277884999975,
+            "p50": 502.78601749999336,
+            "p90": 583.5235719999955,
+            "p95": 593.7093299499962,
+            "p99": 602.0404655200015
+          },
+          "problems": []
+        },
+        {
+          "rate": 1400,
+          "achieved": 1399.9142857142858,
+          "failed_rate": 0.005245219095046635,
+          "latency_ms": {
+            "avg": 505.7734683692648,
+            "min": 399.82032399998593,
+            "max": 1066.0427440000037,
+            "p50": 503.39009100001664,
+            "p90": 584.2863104000056,
+            "p95": 594.6180297999964,
+            "p99": 603.7384502800014
+          },
+          "problems": []
+        },
+        {
+          "rate": 1500,
+          "achieved": 1499.3714285714286,
+          "failed_rate": 0.005373680399405465,
+          "latency_ms": {
+            "avg": 507.4882203598071,
+            "min": 400.1236050000495,
+            "max": 1078.2371040000432,
+            "p50": 504.9713084999727,
+            "p90": 585.2775404999935,
+            "p95": 595.2260143500177,
+            "p99": 606.2720496900047
+          },
+          "problems": []
+        },
+        {
+          "rate": 1600,
+          "achieved": 1599.9714285714285,
+          "failed_rate": 0.005339381060376078,
+          "latency_ms": {
+            "avg": 508.36419791101486,
+            "min": 399.82655500000186,
+            "max": 1078.0872349999665,
+            "p50": 505.9467939999701,
+            "p90": 586.7785968000317,
+            "p95": 596.7577236999879,
+            "p99": 608.0262139400185
+          },
+          "problems": []
+        },
+        {
+          "rate": 1800,
+          "achieved": 1796.6285714285714,
+          "failed_rate": 0.004929868642854871,
+          "latency_ms": {
+            "avg": 518.461478535831,
+            "min": 400.4059529999965,
+            "max": 1132.5801049999668,
+            "p50": 516.341977499972,
+            "p90": 596.7490692000197,
+            "p95": 608.4784954000163,
+            "p99": 639.4748931900285
+          },
+          "problems": []
+        },
+        {
+          "rate": 2000,
+          "achieved": 1989.2857142857142,
+          "failed_rate": 0.004897666068222621,
+          "latency_ms": {
+            "avg": 565.156427269035,
+            "min": 400.9131259999854,
+            "max": 1314.3442320000365,
+            "p50": 558.343468999975,
+            "p90": 676.4124436000135,
+            "p95": 721.5029602000106,
+            "p99": 827.5262367999926
+          },
+          "problems": []
+        },
+        {
+          "rate": 2200,
+          "achieved": 2086.9714285714285,
+          "failed_rate": 0.004723180548710367,
+          "latency_ms": {
+            "avg": 900.0062806450218,
+            "min": 472.5502860000369,
+            "max": 1846.560356000046,
+            "p50": 887.4562389999785,
+            "p90": 1075.8417019999833,
+            "p95": 1135.2165248000197,
+            "p99": 1281.87325764
+          },
+          "problems": [
+            "only 2,087 req/s done",
+            "p95 1,135 ms over the 900 ms goal"
+          ]
+        }
+      ]
+    },
+    "helper_cpu": {
+      "mock-backend": 94.54,
+      "k6": 148.96
+    },
+    "findings": []
+  },
+  "heap-reactive-zgc-1024m": {
+    "meta": {
+      "id": "heap-reactive-zgc-1024m",
+      "service": "bff-reactive",
+      "compare_to": "slow-reactive-zgc",
+      "java_opts": "-XX:+UseZGC -Xms1024m -Xmx1024m -Xlog:gc*:file=/results/20261230-185123/heap-reactive-zgc-1024m/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+      "env": {
+        "OUTBOUND_TIMEOUT_MS": "900",
+        "HTTP_WORKERS": "700"
+      },
+      "pool_size": 1000,
+      "path": "/api/aggregate",
+      "vus": 600,
+      "k6_cpus": 1.0,
+      "mock_cpus": 1.0,
+      "ramp_sec": 60,
+      "sustain": "8m",
+      "start": 1798676849.0353415,
+      "end": 1798677483.228,
+      "status": "ok",
+      "thresholds_passed": false,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 895.1585806141878,
+      "p50_ms": 511.40770799999456,
+      "p95_ms": 607.0497256500163,
+      "p99_ms": 851.7101023599985,
+      "max_ms": 2223.2810820000004,
+      "min_ms": 400.098583999986,
+      "error_pct": 0.5064267759726477,
+      "requests": 567703,
+      "service_p95_ms": 626.6731853356104,
+      "service_p99_ms": 659.285486383339,
+      "cpu_pct": 68.37180440803772,
+      "alloc_mb_s": 628.0071665863567,
+      "promoted_mb_s": 1.9248760271639695,
+      "container_mb": 1250.304,
+      "heap_max_mb": 896.0,
+      "gc_pauses_per_sec": 2.876353786403812,
+      "gc_pause_avg_ms": 0.028,
+      "gc_pause_max_ms": 0.481,
+      "gc_pause_time_pct": 0.008125359107231323,
+      "full_gcs": 0
+    },
+    "gc_log": {
+      "pauses": 1479,
+      "pause_total_ms": 41.78,
+      "pause_avg_ms": 0.028,
+      "pause_p99_ms": 0.057,
+      "pause_max_ms": 0.481,
+      "full_gcs": 0,
+      "full_gc_max_ms": 0,
+      "heap_after_last_full_gc_mb": null,
+      "zgc_major_cycles": 26,
+      "zgc_minor_cycles": 450,
+      "allocation_stalls": 0,
+      "allocation_stall_max_ms": 0
+    },
+    "capacity": null,
+    "helper_cpu": {
+      "mock-backend": 50.99,
+      "k6": 93.57
+    },
+    "findings": [
+      "WARNING: k6 used 94% of its CPU limit; it may be the bottleneck instead of the service"
+    ]
+  },
+  "heap-reactive-zgc-512m": {
+    "meta": {
+      "id": "heap-reactive-zgc-512m",
+      "service": "bff-reactive",
+      "compare_to": "slow-reactive-zgc",
+      "java_opts": "-XX:+UseZGC -Xms512m -Xmx512m -Xlog:gc*:file=/results/20261230-185123/heap-reactive-zgc-512m/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+      "env": {
+        "OUTBOUND_TIMEOUT_MS": "900",
+        "HTTP_WORKERS": "700"
+      },
+      "pool_size": 1000,
+      "path": "/api/aggregate",
+      "vus": 600,
+      "k6_cpus": 1.0,
+      "mock_cpus": 1.0,
+      "ramp_sec": 60,
+      "sustain": "8m",
+      "start": 1798677541.4139538,
+      "end": 1798678162.401,
+      "status": "ok",
+      "thresholds_passed": false,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 775.9807597977195,
+      "p50_ms": 594.8897124999686,
+      "p95_ms": 874.812322999981,
+      "p99_ms": 1059.77003001,
+      "max_ms": 1994.2751000000203,
+      "min_ms": 400.16646299994017,
+      "error_pct": 0.5044887252684311,
+      "requests": 481874,
+      "service_p95_ms": 811.6203851936623,
+      "service_p99_ms": 956.6547480416094,
+      "cpu_pct": 95.56262888247454,
+      "alloc_mb_s": 719.2512056996158,
+      "promoted_mb_s": 215.720984962852,
+      "container_mb": 746.6,
+      "heap_max_mb": 512.0,
+      "gc_pauses_per_sec": 25.49367313149379,
+      "gc_pause_avg_ms": 0.022,
+      "gc_pause_max_ms": 0.729,
+      "gc_pause_time_pct": 0.057304874877235755,
+      "full_gcs": 0
+    },
+    "gc_log": {
+      "pauses": 12772,
+      "pause_total_ms": 287.09,
+      "pause_avg_ms": 0.022,
+      "pause_p99_ms": 0.048,
+      "pause_max_ms": 0.729,
+      "full_gcs": 0,
+      "full_gc_max_ms": 0,
+      "heap_after_last_full_gc_mb": null,
+      "zgc_major_cycles": 705,
+      "zgc_minor_cycles": 3031,
+      "allocation_stalls": 11739,
+      "allocation_stall_max_ms": 247.81
+    },
+    "capacity": null,
+    "helper_cpu": {
+      "mock-backend": 41.62,
+      "k6": 78.93
+    },
+    "findings": [
+      "NOTE: CPU saturated (96% of the limit); CPU caps throughput",
+      "WARNING: 11739 ZGC allocation stalls (worst 247.81 ms): the collector cannot keep up"
+    ]
+  },
+  "heap-reactive-zgc-256m": {
+    "meta": {
+      "id": "heap-reactive-zgc-256m",
+      "service": "bff-reactive",
+      "compare_to": "slow-reactive-zgc",
+      "java_opts": "-XX:+UseZGC -Xms256m -Xmx256m -Xlog:gc*:file=/results/20261230-185123/heap-reactive-zgc-256m/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+      "env": {
+        "OUTBOUND_TIMEOUT_MS": "900",
+        "HTTP_WORKERS": "700"
+      },
+      "pool_size": 1000,
+      "path": "/api/aggregate",
+      "vus": 600,
+      "k6_cpus": 1.0,
+      "mock_cpus": 1.0,
+      "ramp_sec": 60,
+      "sustain": "8m",
+      "start": 1798678219.923452,
+      "end": 1798678858.634,
+      "status": "ok",
+      "thresholds_passed": false,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 531.2578615899672,
+      "p50_ms": 884.3480630000178,
+      "p95_ms": 1356.2721455999995,
+      "p99_ms": 1593.9967001199975,
+      "max_ms": 2471.661568999983,
+      "min_ms": 400.45477500000175,
+      "error_pct": 0.594424142402452,
+      "requests": 339320,
+      "service_p95_ms": 1261.9380109611916,
+      "service_p99_ms": 1466.993184381033,
+      "cpu_pct": 87.381244100836,
+      "alloc_mb_s": 547.2745759845312,
+      "promoted_mb_s": 266.7873615307868,
+      "container_mb": 504.6,
+      "heap_max_mb": 256.0,
+      "gc_pauses_per_sec": 38.39520917890087,
+      "gc_pause_avg_ms": 0.017,
+      "gc_pause_max_ms": 1.247,
+      "gc_pause_time_pct": 0.06412632270123417,
+      "full_gcs": 0
+    },
+    "gc_log": {
+      "pauses": 19916,
+      "pause_total_ms": 332.63,
+      "pause_avg_ms": 0.017,
+      "pause_p99_ms": 0.043,
+      "pause_max_ms": 1.247,
+      "full_gcs": 0,
+      "full_gc_max_ms": 0,
+      "heap_after_last_full_gc_mb": null,
+      "zgc_major_cycles": 910,
+      "zgc_minor_cycles": 4753,
+      "allocation_stalls": 22610,
+      "allocation_stall_max_ms": 389.44
+    },
+    "capacity": null,
+    "helper_cpu": {
+      "mock-backend": 33.9,
+      "k6": 64.43
+    },
+    "findings": [
+      "WARNING: 22610 ZGC allocation stalls (worst 389.44 ms): the collector cannot keep up"
+    ]
+  },
+  "heap-reactive-parallelgc-512m": {
+    "meta": {
+      "id": "heap-reactive-parallelgc-512m",
+      "service": "bff-reactive",
+      "compare_to": "slow-reactive-parallelgc-default",
+      "java_opts": "-XX:+UseParallelGC -Xms512m -Xmx512m -Xlog:gc*:file=/results/20261230-185123/heap-reactive-parallelgc-512m/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+      "env": {
+        "OUTBOUND_TIMEOUT_MS": "900",
+        "HTTP_WORKERS": "700"
+      },
+      "pool_size": 1000,
+      "path": "/api/aggregate",
+      "vus": 600,
+      "k6_cpus": 1.0,
+      "mock_cpus": 1.0,
+      "ramp_sec": 60,
+      "sustain": "8m",
+      "start": 1798678914.0571952,
+      "end": 1798679553.326,
+      "status": "ok",
+      "thresholds_passed": false,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 865.0867928199809,
+      "p50_ms": 527.7318030000033,
+      "p95_ms": 642.9395887500015,
+      "p99_ms": 742.4402515399837,
+      "max_ms": 1480.5418869999753,
+      "min_ms": 400.2266999999948,
+      "error_pct": 0.5187849329955535,
+      "requests": 553023,
+      "service_p95_ms": 625.2330476933026,
+      "service_p99_ms": 704.1707121027687,
+      "cpu_pct": 69.1368932038835,
+      "alloc_mb_s": 480.1225863903858,
+      "promoted_mb_s": 186.03310896498806,
+      "container_mb": 668.3,
+      "heap_max_mb": 440.4950637817383,
+      "gc_pauses_per_sec": 6.177917815236516,
+      "gc_pause_avg_ms": 23.908,
+      "gc_pause_max_ms": 190.537,
+      "gc_pause_time_pct": 14.770384681827007,
+      "full_gcs": 453
+    },
+    "gc_log": {
+      "pauses": 3208,
+      "pause_total_ms": 76698.0,
+      "pause_avg_ms": 23.908,
+      "pause_p99_ms": 85.696,
+      "pause_max_ms": 190.537,
+      "full_gcs": 453,
+      "full_gc_max_ms": 190.537,
+      "heap_after_last_full_gc_mb": 82,
+      "zgc_major_cycles": 0,
+      "zgc_minor_cycles": 0,
+      "allocation_stalls": 0,
+      "allocation_stall_max_ms": 0
+    },
+    "capacity": null,
+    "helper_cpu": {
+      "mock-backend": 52.13,
+      "k6": 91.61
+    },
+    "findings": [
+      "WARNING: k6 used 92% of its CPU limit; it may be the bottleneck instead of the service",
+      "NOTE: 453 Full GC(s) in steady state, worst 190.537 ms",
+      "WARNING: 14.8% of wall time spent in GC pauses"
+    ]
+  },
+  "heap-reactive-parallelgc-256m": {
+    "meta": {
+      "id": "heap-reactive-parallelgc-256m",
+      "service": "bff-reactive",
+      "compare_to": "slow-reactive-parallelgc-default",
+      "java_opts": "-XX:+UseParallelGC -Xms256m -Xmx256m -Xlog:gc*:file=/results/20261230-185123/heap-reactive-parallelgc-256m/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+      "env": {
+        "OUTBOUND_TIMEOUT_MS": "900",
+        "HTTP_WORKERS": "700"
+      },
+      "pool_size": 1000,
+      "path": "/api/aggregate",
+      "vus": 600,
+      "k6_cpus": 1.0,
+      "mock_cpus": 1.0,
+      "ramp_sec": 60,
+      "sustain": "8m",
+      "start": 1798679610.0095406,
+      "end": 1798680249.962,
+      "status": "ok",
+      "thresholds_passed": false,
+      "oom_killed": false,
+      "restarts": 0
+    },
+    "headline": {
+      "req_per_sec": 835.6245721895816,
+      "p50_ms": 548.2424260000007,
+      "p95_ms": 674.3300029999922,
+      "p99_ms": 768.890738180002,
+      "max_ms": 1411.2942419999497,
+      "min_ms": 400.3964950000216,
+      "error_pct": 0.5026553968135238,
+      "requests": 534760,
+      "service_p95_ms": 671.5985249307093,
+      "service_p99_ms": 717.728702037669,
+      "cpu_pct": 77.65481307907778,
+      "alloc_mb_s": 463.53804649946164,
+      "promoted_mb_s": 174.42850816736475,
+      "container_mb": 427.3,
+      "heap_max_mb": 203.1546859741211,
+      "gc_pauses_per_sec": 16.120704594252704,
+      "gc_pause_avg_ms": 16.197,
+      "gc_pause_max_ms": 158.712,
+      "gc_pause_time_pct": 26.111166042671254,
+      "full_gcs": 1250
+    },
+    "gc_log": {
+      "pauses": 8382,
+      "pause_total_ms": 135765.65,
+      "pause_avg_ms": 16.197,
+      "pause_p99_ms": 85.658,
+      "pause_max_ms": 158.712,
+      "full_gcs": 1250,
+      "full_gc_max_ms": 158.712,
+      "heap_after_last_full_gc_mb": 73,
+      "zgc_major_cycles": 0,
+      "zgc_minor_cycles": 0,
+      "allocation_stalls": 0,
+      "allocation_stall_max_ms": 0
+    },
+    "capacity": null,
+    "helper_cpu": {
+      "mock-backend": 48.55,
+      "k6": 92.33
+    },
+    "findings": [
+      "WARNING: k6 used 92% of its CPU limit; it may be the bottleneck instead of the service",
+      "NOTE: 1250 Full GC(s) in steady state, worst 158.712 ms",
+      "WARNING: 26.1% of wall time spent in GC pauses"
+    ]
+  }
+}

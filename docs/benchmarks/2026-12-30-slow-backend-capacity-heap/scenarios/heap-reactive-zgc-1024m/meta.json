@@ -1,0 +1,23 @@
+{
+  "id": "heap-reactive-zgc-1024m",
+  "service": "bff-reactive",
+  "compare_to": "slow-reactive-zgc",
+  "java_opts": "-XX:+UseZGC -Xms1024m -Xmx1024m -Xlog:gc*:file=/results/20261230-185123/heap-reactive-zgc-1024m/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+  "env": {
+    "OUTBOUND_TIMEOUT_MS": "900",
+    "HTTP_WORKERS": "700"
+  },
+  "pool_size": 1000,
+  "path": "/api/aggregate",
+  "vus": 600,
+  "k6_cpus": 1.0,
+  "mock_cpus": 1.0,
+  "ramp_sec": 60,
+  "sustain": "8m",
+  "start": 1798676849.0353415,
+  "end": 1798677483.228,
+  "status": "ok",
+  "thresholds_passed": false,
+  "oom_killed": false,
+  "restarts": 0
+}

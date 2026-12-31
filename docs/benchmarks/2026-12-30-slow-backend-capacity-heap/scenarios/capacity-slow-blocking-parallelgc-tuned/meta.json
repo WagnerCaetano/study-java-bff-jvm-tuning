@@ -1,0 +1,45 @@
+{
+  "id": "capacity-slow-blocking-parallelgc-tuned",
+  "service": "bff-blocking",
+  "compare_to": null,
+  "java_opts": "-XX:+UseParallelGC -XX:MaxGCPauseMillis=200 -XX:GCTimeRatio=9 -XX:SurvivorRatio=4 -XX:ParallelGCThreads=2 -XX:NewSize=650m -XX:MaxNewSize=750m -XX:-UseAdaptiveSizePolicy -XX:MaxHeapFreeRatio=100 -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/20261230-185123/capacity-slow-blocking-parallelgc-tuned/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+  "env": {
+    "OUTBOUND_TIMEOUT_MS": "900",
+    "HTTP_WORKERS": "1200",
+    "MOCK_WORKERS": "2",
+    "MOCK_CPUS": "2.0",
+    "K6_CPUS": "4.0",
+    "K6_MEMORY": "3G"
+  },
+  "pool_size": 2000,
+  "path": "/api/aggregate",
+  "vus": 2000,
+  "k6_cpus": 4.0,
+  "mock_cpus": 2.0,
+  "capacity": {
+    "rates": [
+      600,
+      800,
+      1000,
+      1200,
+      1300,
+      1400,
+      1500,
+      1600,
+      1800,
+      2000,
+      2200
+    ],
+    "slo_p95_ms": 900
+  },
+  "ramp_sec": 0,
+  "warmup_sec": 30,
+  "step_sec": 45,
+  "settle_sec": 10,
+  "start": 1798674993.9333956,
+  "end": 1798675553.293,
+  "status": "ok",
+  "thresholds_passed": true,
+  "oom_killed": false,
+  "restarts": 0
+}

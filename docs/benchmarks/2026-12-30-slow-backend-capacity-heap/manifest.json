@@ -1,0 +1,36 @@
+{
+  "run_id": "20261230-185123",
+  "load": {
+    "vus": 200,
+    "ramp": "1m",
+    "sustain": "8m",
+    "cooldown_sec": 30,
+    "pool_size": 200,
+    "heap": "1536m",
+    "capacity_warmup_sec": 30,
+    "capacity_step_sec": 45,
+    "capacity_settle_sec": 10
+  },
+  "scenarios": [
+    "slow-blocking-parallelgc-default",
+    "slow-blocking-parallelgc-tuned",
+    "slow-blocking-zgc",
+    "slow-reactive-parallelgc-default",
+    "slow-reactive-parallelgc-tuned",
+    "slow-reactive-zgc",
+    "slow-golang",
+    "capacity-fast-blocking-parallelgc-default",
+    "capacity-fast-reactive-parallelgc-default",
+    "capacity-fast-reactive-zgc",
+    "capacity-fast-golang",
+    "capacity-slow-blocking-parallelgc-default",
+    "capacity-slow-blocking-parallelgc-tuned",
+    "capacity-slow-reactive-zgc",
+    "capacity-slow-golang",
+    "heap-reactive-zgc-1024m",
+    "heap-reactive-zgc-512m",
+    "heap-reactive-zgc-256m",
+    "heap-reactive-parallelgc-512m",
+    "heap-reactive-parallelgc-256m"
+  ]
+}

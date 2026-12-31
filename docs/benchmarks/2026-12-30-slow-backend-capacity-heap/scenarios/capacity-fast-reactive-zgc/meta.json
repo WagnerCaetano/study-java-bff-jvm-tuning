@@ -1,0 +1,41 @@
+{
+  "id": "capacity-fast-reactive-zgc",
+  "service": "bff-reactive",
+  "compare_to": null,
+  "java_opts": "-XX:+UseZGC -Xms1536m -Xmx1536m -Xlog:gc*:file=/results/20261230-185123/capacity-fast-reactive-zgc/gc.log:time,uptime,level,tags:filecount=5,filesize=10m",
+  "env": {
+    "MOCK_WORKERS": "2",
+    "MOCK_CPUS": "2.0",
+    "K6_CPUS": "4.0",
+    "K6_MEMORY": "3G"
+  },
+  "pool_size": 200,
+  "path": "/api/data",
+  "vus": 2000,
+  "k6_cpus": 4.0,
+  "mock_cpus": 2.0,
+  "capacity": {
+    "rates": [
+      2500,
+      3000,
+      3500,
+      3750,
+      4000,
+      4250,
+      4500,
+      4750,
+      5000
+    ],
+    "slo_p95_ms": 100
+  },
+  "ramp_sec": 0,
+  "warmup_sec": 30,
+  "step_sec": 45,
+  "settle_sec": 10,
+  "start": 1798673353.4390223,
+  "end": 1798673815.065,
+  "status": "ok",
+  "thresholds_passed": true,
+  "oom_killed": false,
+  "restarts": 0
+}

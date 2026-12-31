@@ -1,0 +1,45 @@
+{
+  "test_run": {
+    "scenario": "slow-reactive-parallelgc-tuned",
+    "base_url": "http://bff-reactive:8080",
+    "test_duration_sec": 632.553792439,
+    "timestamp": "2026-12-30T22:48:05.810Z"
+  },
+  "requests": {
+    "total": 574112,
+    "rate_per_sec": 907.6097667304149
+  },
+  "status_codes": {
+    "2xx": 571238,
+    "4xx": 0,
+    "5xx": 2874,
+    "timeouts": 0,
+    "other": 0
+  },
+  "latency_ms": {
+    "avg": 511.3840235698068,
+    "min": 400.0801369999918,
+    "med": 508.9651709999865,
+    "max": 1172.484000999996,
+    "p50": 508.9651709999865,
+    "p90": 589.5992452000032,
+    "p95": 599.7413236000205,
+    "p99": 641.0288337999949
+  },
+  "latency_wall_clock_ms": {
+    "min": 400.017648,
+    "p95": 609.04928365,
+    "p99": 1976.6192499200006,
+    "max": 2694.062059
+  },
+  "iterations": {
+    "total": 574112,
+    "rate_per_sec": 907.6097667304149
+  },
+  "errors": {
+    "error_rate": 0.0050059918622150385,
+    "http_failed_rate": 0.0050059918622150385
+  },
+  "data_received_mb": 79120.19628715515,
+  "data_sent_mb": 61.32177734375
+}

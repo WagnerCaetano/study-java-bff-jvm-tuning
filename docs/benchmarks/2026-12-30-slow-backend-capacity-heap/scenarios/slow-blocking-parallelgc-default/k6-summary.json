@@ -1,0 +1,45 @@
+{
+  "test_run": {
+    "scenario": "slow-blocking-parallelgc-default",
+    "base_url": "http://bff-blocking:8080",
+    "test_duration_sec": 626.186859912,
+    "timestamp": "2026-12-30T22:02:31.500Z"
+  },
+  "requests": {
+    "total": 573041,
+    "rate_per_sec": 915.1277944103317
+  },
+  "status_codes": {
+    "2xx": 570184,
+    "4xx": 0,
+    "5xx": 2857,
+    "timeouts": 0,
+    "other": 0
+  },
+  "latency_ms": {
+    "avg": 512.2630075750361,
+    "min": 399.8923819999778,
+    "med": 509.7269335000112,
+    "max": 1236.7841860000394,
+    "p50": 509.7269335000112,
+    "p90": 590.5634794999947,
+    "p95": 600.7459380500075,
+    "p99": 647.6073033399983
+  },
+  "latency_wall_clock_ms": {
+    "min": 399.8373,
+    "p95": 612.303305,
+    "p99": 1541.160600199831,
+    "max": 2497.291251
+  },
+  "iterations": {
+    "total": 573041,
+    "rate_per_sec": 915.1277944103317
+  },
+  "errors": {
+    "error_rate": 0.004985681652796222,
+    "http_failed_rate": 0.004985681652796222
+  },
+  "data_received_mb": 78999.89696979523,
+  "data_sent_mb": 61.20738220214844
+}
