@@ -4,6 +4,13 @@ Run `20261230-185123`, 2026-12-30, code at commit `e8c7ce6`. Twenty scenarios, o
 **This is a frozen snapshot. Do not edit it; add new runs in their own folder.**
 The fast-backend baseline is in [2026-12-29-fast-backend-20ms](../2026-12-29-fast-backend-20ms/README.md).
 
+> **Correction, 2026-12-30.** A browser was opened on the host at 21:28:19, during the ramp-up of
+> `heap-reactive-zgc-1024m`. The service's p99 rose from 625 to 1,067 ms within about 20 seconds and was back to 625 ms
+> 30 seconds later. The worse p99 of that scenario (852 vs 640 ms) is therefore probably not caused by the smaller heap,
+> and "already with a worse p99" under [Small heaps](#small-heaps) should be ignored until the scenario is repeated.
+> The browser stayed open for the other four heap scenarios, using little CPU. Those services struggled for the whole
+> test, so their results stand. The data and the text below are unchanged.
+
 ## Result
 
 1. **The production tuning does what it was designed to do on the blocking service.** With 400-600 ms requests it
